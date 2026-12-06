@@ -1,0 +1,139 @@
+{
+  "levels": [
+    { "id": "A1", "name": "A1 · Pemula", "questionCount": 8, "lives": 3, "bossCount": 10 }
+  ],
+  "chapters": [
+    {
+      "id": "A1-1",
+      "level": "A1",
+      "title": "Pulau Hallo",
+      "stages": [
+        {
+          "id": "A1-1-1",
+          "title": "Salam",
+          "intro": "Sapaan sehari-hari. Ketuk kata untuk mendengar pelafalan.",
+          "gen": ["meaning", "reverse", "listen"],
+          "vocab": [
+            { "w": "Hallo", "m": "Halo" },
+            { "w": "Tschüss", "m": "Dah! (sampai jumpa, santai)" },
+            { "w": "Guten Morgen", "m": "Selamat pagi" },
+            { "w": "Guten Tag", "m": "Selamat siang" },
+            { "w": "Guten Abend", "m": "Selamat malam (sapaan)" },
+            { "w": "Gute Nacht", "m": "Selamat tidur" },
+            { "w": "Auf Wiedersehen", "m": "Sampai jumpa (formal)" },
+            { "w": "Danke", "m": "Terima kasih" },
+            { "w": "Bitte", "m": "Sama-sama / tolong" }
+          ],
+          "questions": [
+            { "q": "Pukul 07.00 kamu bertemu tetangga. Kamu bilang…", "o": ["Guten Morgen", "Gute Nacht", "Guten Abend"], "a": 0 },
+            { "q": "Kamu mau tidur. Kamu bilang ke keluarga…", "o": ["Gute Nacht", "Guten Tag", "Hallo"], "a": 0 },
+            { "q": "Pamit dari teman dekat (santai):", "o": ["Tschüss", "Guten Morgen", "Danke"], "a": 0 },
+            { "q": "Pamit dari dosen (formal):", "o": ["Auf Wiedersehen", "Tschüss", "Hallo"], "a": 0 }
+          ]
+        },
+        {
+          "id": "A1-1-2",
+          "title": "Perkenalan",
+          "intro": "Memperkenalkan diri: nama, siapa kamu, dari mana.",
+          "gen": ["meaning", "reverse", "listen"],
+          "vocab": [
+            { "w": "Ich heiße …", "m": "Nama saya …", "say": "Ich heiße Anna" },
+            { "w": "Ich bin …", "m": "Saya (adalah) …", "say": "Ich bin Anna" },
+            { "w": "Ich komme aus …", "m": "Saya berasal dari …", "say": "Ich komme aus Indonesien" },
+            { "w": "Wie heißt du?", "m": "Siapa namamu?" },
+            { "w": "Woher kommst du?", "m": "Kamu dari mana?" },
+            { "w": "Wer bist du?", "m": "Kamu siapa?" },
+            { "w": "Freut mich!", "m": "Senang bertemu!" },
+            { "w": "Indonesien", "m": "Indonesia" },
+            { "w": "Deutschland", "m": "Jerman" }
+          ],
+          "questions": [
+            { "q": "Lengkapi: \"Nama saya Budi.\"", "s": "___ Budi.", "o": ["Ich heiße", "Ich komme aus", "Woher"], "a": 0 },
+            { "q": "Lengkapi: \"Saya dari Indonesia.\"", "s": "Ich komme ___ Indonesien.", "o": ["aus", "bin", "heiße"], "a": 0 },
+            { "q": "Lengkapi: \"Saya mahasiswa.\"", "s": "Ich ___ Student.", "o": ["bin", "heiße", "komme"], "a": 0 },
+            { "q": "Jawaban yang cocok untuk \"Woher kommst du?\"", "o": ["Ich komme aus Deutschland.", "Ich heiße Lena.", "Gute Nacht!"], "a": 0, "say": "Woher kommst du?" },
+            { "q": "Jawaban yang cocok untuk \"Wie heißt du?\"", "o": ["Ich heiße Tom.", "Ich komme aus Bali.", "Danke!"], "a": 0, "say": "Wie heißt du?" }
+          ]
+        },
+        {
+          "id": "A1-1-3",
+          "title": "Angka 0–12",
+          "intro": "Hitung dari null sampai zwölf.",
+          "gen": ["meaning", "reverse", "listen"],
+          "vocab": [
+            { "w": "null", "m": "0" },
+            { "w": "eins", "m": "1" },
+            { "w": "zwei", "m": "2" },
+            { "w": "drei", "m": "3" },
+            { "w": "vier", "m": "4" },
+            { "w": "fünf", "m": "5" },
+            { "w": "sechs", "m": "6" },
+            { "w": "sieben", "m": "7" },
+            { "w": "acht", "m": "8" },
+            { "w": "neun", "m": "9" },
+            { "w": "zehn", "m": "10" },
+            { "w": "elf", "m": "11" },
+            { "w": "zwölf", "m": "12" }
+          ],
+          "questions": [
+            { "q": "drei + vier = ?", "o": ["sieben", "acht", "sechs"], "a": 0 },
+            { "q": "zehn − zwei = ?", "o": ["acht", "neun", "zwölf"], "a": 0 },
+            { "q": "sechs + sechs = ?", "o": ["zwölf", "elf", "zehn"], "a": 0 }
+          ]
+        },
+        {
+          "id": "A1-1-4",
+          "title": "der · die · das",
+          "intro": "Setiap kata benda punya artikel. Hafalkan bersama katanya! Biru = der, merah muda = die, hijau = das.",
+          "gen": ["article", "meaning", "reverse"],
+          "vocab": [
+            { "w": "Tisch", "art": "der", "m": "meja" },
+            { "w": "Stuhl", "art": "der", "m": "kursi" },
+            { "w": "Hund", "art": "der", "m": "anjing" },
+            { "w": "Apfel", "art": "der", "m": "apel" },
+            { "w": "Mann", "art": "der", "m": "pria" },
+            { "w": "Katze", "art": "die", "m": "kucing" },
+            { "w": "Lampe", "art": "die", "m": "lampu" },
+            { "w": "Frau", "art": "die", "m": "wanita" },
+            { "w": "Tür", "art": "die", "m": "pintu" },
+            { "w": "Blume", "art": "die", "m": "bunga" },
+            { "w": "Haus", "art": "das", "m": "rumah" },
+            { "w": "Buch", "art": "das", "m": "buku" },
+            { "w": "Kind", "art": "das", "m": "anak" },
+            { "w": "Auto", "art": "das", "m": "mobil" },
+            { "w": "Brot", "art": "das", "m": "roti" }
+          ]
+        },
+        {
+          "id": "A1-1-5",
+          "title": "Warna",
+          "intro": "Warna-warni pulau. Ketuk untuk mendengar.",
+          "gen": ["meaning", "reverse", "listen"],
+          "vocab": [
+            { "w": "rot", "m": "merah", "color": "#e53935" },
+            { "w": "blau", "m": "biru", "color": "#1e88e5" },
+            { "w": "grün", "m": "hijau", "color": "#43a047" },
+            { "w": "gelb", "m": "kuning", "color": "#fdd835" },
+            { "w": "schwarz", "m": "hitam", "color": "#222222" },
+            { "w": "weiß", "m": "putih", "color": "#ffffff" },
+            { "w": "orange", "m": "oranye", "color": "#fb8c00" },
+            { "w": "lila", "m": "ungu", "color": "#8e24aa" },
+            { "w": "braun", "m": "cokelat", "color": "#795548" },
+            { "w": "grau", "m": "abu-abu", "color": "#9e9e9e" },
+            { "w": "rosa", "m": "merah muda", "color": "#f48fb1" }
+          ],
+          "questions": [
+            { "q": "Warna pisang yang matang?", "o": ["gelb", "blau", "lila"], "a": 0 },
+            { "q": "Warna rumput?", "o": ["grün", "rot", "grau"], "a": 0 },
+            { "q": "Warna langit cerah?", "o": ["blau", "braun", "schwarz"], "a": 0 }
+          ]
+        }
+      ],
+      "boss": {
+        "id": "A1-1-B",
+        "title": "Boss: Raja Hallo",
+        "intro": "Campuran semua stage. Lulus jika benar minimal 80%."
+      }
+    }
+  ]
+}

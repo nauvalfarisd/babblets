@@ -1,0 +1,32 @@
+{
+  "code": "de",
+  "name": "Jerman",
+  "native": "Deutsch",
+  "speechLang": "de-DE",
+  "articles": ["der", "die", "das"],
+  "articleColors": { "der": "#4a90e2", "die": "#e2547a", "das": "#3bb273" },
+  "currencies": {
+    "A": { "name": "Münze", "icon": "coin", "levels": ["A1", "A2"] },
+    "B": { "name": "Sterne", "icon": "star", "levels": ["B1", "B2"] }
+  },
+  "shard": { "name": "Funken", "icon": "spark" },
+  "startBonus": { "A": 300 },
+  "rewards": { "firstClear": 30, "replay": 5, "boss": 100, "bossReplay": 5, "daily": 20 },
+  "duplicateShards": { "common": 10, "rare": 25, "legendary": 60 },
+  "shardPrices": { "common": 60, "rare": 150, "legendary": 400, "skin": 50 },
+  "banners": [
+    {
+      "id": "A", "name": "Banner Münze", "currency": "A", "cost": 100,
+      "rates": { "common": 0.8, "rare": 0.2 },
+      "theme": ["#ffb347", "#ff7b54"]
+    },
+    {
+      "id": "B", "name": "Banner Sterne", "currency": "B", "cost": 100,
+      "rates": { "common": 0.5, "rare": 0.38, "legendary": 0.12 },
+      "pity": { "rarity": "legendary", "at": 15 },
+      "theme": ["#8e7dff", "#5b4bdb"],
+      "lockedText": "Terbuka di level B1"
+    }
+  ],
+  "daily": { "count": 8, "name": "Dungeon Harian" }
+}

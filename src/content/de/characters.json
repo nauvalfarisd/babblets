@@ -1,0 +1,68 @@
+{
+  "characters": [
+    {
+      "id": "c01", "name": "Maiskatze", "rarity": "common", "banner": "A",
+      "parts": [ { "art": "der", "w": "Mais", "m": "jagung" }, { "art": "die", "w": "Katze", "m": "kucing" } ],
+      "desc": "Kucing bertubuh jagung. Kalau senang, bulirnya meletup jadi popcorn.",
+      "ph": { "body": "#f6c945", "accent": "#7cc35a", "ears": "cat", "pattern": "dots" }
+    },
+    {
+      "id": "c02", "name": "Apfelhund", "rarity": "common", "banner": "A",
+      "parts": [ { "art": "der", "w": "Apfel", "m": "apel" }, { "art": "der", "w": "Hund", "m": "anjing" } ],
+      "desc": "Anjing apel yang setia. Ekornya tangkai daun yang selalu bergoyang.",
+      "ph": { "body": "#ef5b5b", "accent": "#6bbf59", "ears": "floppy", "pattern": "none" }
+    },
+    {
+      "id": "c03", "name": "Käsemaus", "rarity": "common", "banner": "A",
+      "parts": [ { "art": "der", "w": "Käse", "m": "keju" }, { "art": "die", "w": "Maus", "m": "tikus" } ],
+      "desc": "Tikus keju berlubang. Lubangnya dipakai untuk menyimpan camilan.",
+      "ph": { "body": "#ffd76a", "accent": "#f2a65a", "ears": "round", "pattern": "holes" }
+    },
+    {
+      "id": "c04", "name": "Wolkenschaf", "rarity": "common", "banner": "A",
+      "parts": [ { "art": "die", "w": "Wolke", "m": "awan" }, { "art": "das", "w": "Schaf", "m": "domba" } ],
+      "desc": "Domba awan yang melayang pelan. Kalau sedih, turun hujan kecil.",
+      "ph": { "body": "#f4f8ff", "accent": "#9ec9f5", "ears": "floppy", "pattern": "fluff" }
+    },
+    {
+      "id": "c05", "name": "Brotbär", "rarity": "common", "banner": "A",
+      "parts": [ { "art": "das", "w": "Brot", "m": "roti" }, { "art": "der", "w": "Bär", "m": "beruang" } ],
+      "desc": "Beruang roti hangat. Wangi panggangannya tercium dari jauh.",
+      "ph": { "body": "#d9a066", "accent": "#a8693a", "ears": "round", "pattern": "crust" }
+    },
+    {
+      "id": "c06", "name": "Tomatenfrosch", "rarity": "common", "banner": "A",
+      "parts": [ { "art": "die", "w": "Tomate", "m": "tomat" }, { "art": "der", "w": "Frosch", "m": "katak" } ],
+      "desc": "Katak tomat yang lompat-lompat. Mahkota daunnya tak pernah lepas.",
+      "ph": { "body": "#f0533f", "accent": "#4caf50", "ears": "frog", "pattern": "none" }
+    },
+    {
+      "id": "c07", "name": "Lampenfisch", "rarity": "common", "banner": "A",
+      "parts": [ { "art": "die", "w": "Lampe", "m": "lampu" }, { "art": "der", "w": "Fisch", "m": "ikan" } ],
+      "desc": "Ikan lampu penerang laut dalam. Sinarnya berubah sesuai mood.",
+      "ph": { "body": "#5ec8e5", "accent": "#ffe66d", "ears": "fin", "pattern": "stripes" }
+    },
+    {
+      "id": "c08", "name": "Blitzeule", "rarity": "rare", "banner": "A",
+      "parts": [ { "art": "der", "w": "Blitz", "m": "petir" }, { "art": "die", "w": "Eule", "m": "burung hantu" } ],
+      "desc": "Burung hantu petir. Bulunya berdesis listrik saat badai.",
+      "ph": { "body": "#6c5ce7", "accent": "#ffeaa7", "ears": "tuft", "pattern": "bolt" }
+    },
+    {
+      "id": "c09", "name": "Kaktusdrache", "rarity": "rare", "banner": "A",
+      "parts": [ { "art": "der", "w": "Kaktus", "m": "kaktus" }, { "art": "der", "w": "Drache", "m": "naga" } ],
+      "desc": "Naga kaktus dari gurun selatan. Napasnya hangat tapi tidak membakar.",
+      "ph": { "body": "#58b368", "accent": "#ff8fab", "ears": "horn", "pattern": "spikes" }
+    },
+    {
+      "id": "c10", "name": "Raketenhase", "rarity": "rare", "banner": "A",
+      "parts": [ { "art": "die", "w": "Rakete", "m": "roket" }, { "art": "der", "w": "Hase", "m": "kelinci" } ],
+      "desc": "Kelinci roket super cepat. Telinganya jadi sirip saat meluncur.",
+      "ph": { "body": "#e8ecf2", "accent": "#ff6b6b", "ears": "long", "pattern": "window" }
+    }
+  ],
+  "skins": [
+    { "id": "s01", "char": "c01", "name": "Maiskatze Biru Malam", "filter": "hue-rotate(180deg) saturate(1.2)" },
+    { "id": "s02", "char": "c04", "name": "Wolkenschaf Senja", "filter": "sepia(0.6) hue-rotate(-30deg) saturate(2)" }
+  ]
+}

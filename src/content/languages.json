@@ -1,0 +1,6 @@
+[
+  { "code": "de", "name": "Jerman", "native": "Deutsch", "active": true, "flag": ["#222222", "#dd0000", "#ffce00"] },
+  { "code": "en", "name": "Inggris", "native": "English", "active": false, "flag": ["#012169", "#ffffff", "#c8102e"] },
+  { "code": "ja", "name": "Jepang", "native": "日本語", "active": false, "flag": ["#ffffff", "#bc002d", "#ffffff"] },
+  { "code": "fr", "name": "Prancis", "native": "Français", "active": false, "flag": ["#0055a4", "#ffffff", "#ef4135"] }
+]
