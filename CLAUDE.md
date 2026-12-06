@@ -26,6 +26,7 @@ Spesifikasi lengkap: `docs/GDD.md`. Baca sebelum mengubah apa pun.
 
 ## Perintah
 - Proses aset: `python3 tools/process_assets.py` (Pillow). Latar gambar karakter tidak dihapus.
+- Aset UI: `python3 tools/crop_ui.py` (lembar di `assets/raw/ui/` → `assets/ui/*.png`). Build otomatis menjalankan `tools/process_ui.py` (→ WebP di `assets/build/ui/`) dan hanya menanam aset yang dipakai di src sebagai `var(--ui-<nama>)`.
 - Build: `node tools/build.mjs` → menghasilkan `index.html` di root (di-commit).
 - Cek cepat: `node tools/check.mjs` (validasi konten + smoke test headless dengan Playwright).
 

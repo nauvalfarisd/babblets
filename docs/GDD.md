@@ -137,3 +137,11 @@ Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan t
 - Funken dari duplikat: common 10, rare 25, legendary 60. Harga beli dengan Funken: common 60, rare 150, legendary 400, skin 50.
 - Boss tidak memakai nyawa; lulus jika ≥80% benar. Ulang boss memberi 5.
 - Spaced repetition: sistem kotak Leitner per item kosakata (interval 0, 1, 2, 4, 7, 14 hari).
+
+## UI (revisi v0.4)
+- Semua UI memakai aset gambar dari `assets/ui/` (117 komponen, dipotong dari 10 lembar dengan `tools/crop_ui.py`).
+- Panel, tombol, pill, label, jawaban, dan ubin dipasang sebagai 9-slice (CSS border-image), jadi satu aset untuk semua ukuran.
+- Teks dan angka selalu ditulis kode di atas aset: Fredoka, cokelat tua #4a2c17. Tombol oranye: teks putih dengan bayangan cokelat.
+- Tombol ditekan: turun 3px dan sedikit gelap. Nonaktif: aset *-nonaktif.
+- Bottom nav: ikon (tanpa ubinnya) di dalam slot-kosong; tab aktif memakai ubin kuning (kalender-hari-ini).
+- Isi hijau bar progres dan pancaran gacha dibuat kode.

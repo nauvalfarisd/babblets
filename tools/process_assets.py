@@ -63,7 +63,7 @@ def main():
     ap.add_argument("--force", action="store_true", help="proses ulang walau hasil sudah ada")
     args = ap.parse_args()
     bad = 0
-    for lang_dir in sorted(p for p in RAW.iterdir() if p.is_dir()):
+    for lang_dir in sorted(p for p in RAW.iterdir() if p.is_dir() and p.name != "ui"):
         out_dir = OUT / lang_dir.name
         dims_path = out_dir / "dims.json"
         dims = json.loads(dims_path.read_text()) if dims_path.exists() else {}

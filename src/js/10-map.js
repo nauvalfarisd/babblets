@@ -46,15 +46,15 @@ Screens.map = {
       const [x, y] = info.nodes[i] || [50, 90 - i * 12];
       const cleared = Content.isCleared(s.id), open = Content.isUnlocked(s.id);
       const state = cleared ? 'cleared' : open ? 'open' : 'locked';
-      const inner = cleared ? Icon.check(22) : !open ? Icon.lock(18) : s.boss ? Icon.crown(26) : s.num;
       const isNext = next && next.id === s.id;
+      const inner = state === 'open' && !s.boss ? `<b>${s.num}</b>` : cleared && s.boss ? '<i class="boss-ok"></i>' : '';
       return `<button class="node ${state} ${s.boss ? 'boss' : ''} ${isNext ? 'next' : ''}" data-stage="${s.id}" data-i="${i}" style="left:${x}%;top:${y}%">
         <span class="node-dot">${inner}</span>
-        <span class="node-label">${esc(s.boss ? 'Boss' : s.title)}</span>
+        <span class="node-label"><span>${esc(s.boss ? 'Boss' : s.title)}</span></span>
         ${isNext ? `<span class="hero">${L.avatar ? charIcon(Content.char(L.avatar)) : heroSVG()}</span>` : ''}
       </button>`;
     }).join('');
-    const col = arr => arr.map(c => `<button class="side-char" data-char="${c.id}">${charIcon(c)}<span>${esc(c.name)}</span></button>`).join('');
+    const col = arr => arr.map(c => `<button class="side-char" data-char="${c.id}"><span class="sc-slot">${charIcon(c)}</span><span class="sc-name"><span>${esc(c.name)}</span></span></button>`).join('');
     const left = owned.filter((_, i) => i % 2 === 0).slice(0, 4), right = owned.filter((_, i) => i % 2 === 1).slice(0, 4);
     const editing = MapEdit.on;
     return `<div class="map-screen ${editing ? 'editing' : ''}">
@@ -63,12 +63,12 @@ Screens.map = {
           ${info.img ? `<img class="map-img" src="${info.img}" alt="" draggable="false">` : islandSVG(NODE_POS.slice(0, stages.length))}
           ${nodes}
         </div>
-        <div class="chapter-chip"><b>${esc(ch.id)}</b> ${esc(ch.title)} <span>${done}/${stages.length}</span></div>
+        <div class="map-head"><div class="chapter-title"><small>${esc(ch.id)}</small><b>${esc(ch.title)}</b></div><div class="chip-prog">${done}/${stages.length}</div></div>
         ${editing ? '' : `<div class="side-col l">${col(left)}</div><div class="side-col r">${col(right)}</div>`}
         ${editing ? `<div class="edit-panel"><b>Edit node</b><small>Geser node dengan jari.</small>
           <div class="row"><button class="btn ghost sm" id="me-reset">Reset</button><button class="btn primary sm" id="me-copy">Salin koordinat</button><button class="btn ghost sm" id="me-done">Selesai</button></div>
           <textarea id="me-out" readonly></textarea></div>`
-        : `<div class="cta-float"><button class="cta" id="cta">${next ? `${Icon.play(20)} ${next.boss ? 'Lawan Boss' : 'Stage ' + next.num + ': ' + esc(next.title)}` : 'Dungeon Harian'}</button></div>`}
+        : `<div class="cta-float"><button class="cta" id="cta">${next ? `${Icon.play(20)}<span>${next.boss ? 'Lawan Boss' : 'Stage ' + next.num + ': ' + esc(next.title)}</span>` : 'Dungeon Harian'}</button></div>`}
       </div>
     </div>`;
   },

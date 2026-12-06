@@ -2,6 +2,7 @@
 // Font, materi bahasa, dan gambar karakter (assets/build/<kode>/*.webp) ditanam sebagai data.
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,6 +57,17 @@ if (existsSync(imgRoot)) {
   }
 }
 
+// Aset UI: assets/ui/*.png -> assets/build/ui/*.webp (tools/process_ui.py), lalu ditanam sebagai
+// variabel CSS --ui-<nama>. Hanya aset yang disebut di src/ (var(--ui-nama)) yang ikut.
+try { execFileSync('python3', [join(ROOT, 'tools', 'process_ui.py')], { stdio: 'inherit' }); }
+catch (e) { console.warn('process_ui.py gagal, pakai hasil lama:', e.message); }
+const uiDir = join(ROOT, 'assets', 'build', 'ui');
+const srcText = read(join(SRC, 'styles.css')) + readdirSync(join(SRC, 'js')).map(f => read(join(SRC, 'js', f))).join('\n');
+const uiNames = [...new Set([...srcText.matchAll(/--ui-([a-z0-9-]+)/g)].map(m => m[1]))].sort();
+const uiMissing = uiNames.filter(n => !existsSync(join(uiDir, n + '.webp')));
+if (uiMissing.length) throw new Error('Aset UI tidak ada: ' + uiMissing.join(', '));
+const uiCss = ':root{' + uiNames.map(n => `--ui-${n}:url(data:image/webp;base64,${readFileSync(join(uiDir, n + '.webp')).toString('base64')});`).join('') + '}';
+
 const data = JSON.stringify({ languages, packs, images, dims }).replace(/</g, '\\u003c');
 const jsFiles = readdirSync(join(SRC, 'js')).filter(f => f.endsWith('.js')).sort();
 const js = "(function(){'use strict';\n" + jsFiles.map(f => `// ---- ${f} ----\n` + read(join(SRC, 'js', f))).join('\n') + '\n})();';
@@ -66,9 +78,9 @@ const put = (marker, value) => {
   html = html.split(marker).join(value);
 };
 put('/*FONTS*/', fonts);
-put('/*STYLE*/', read(join(SRC, 'styles.css')));
+put('/*STYLE*/', uiCss + '\n' + read(join(SRC, 'styles.css')));
 put('/*DATA*/', data);
 put('/*JS*/', js.replace(/<\/script/gi, '<\\/script'));
 
 writeFileSync(join(ROOT, 'index.html'), html);
-console.log(`index.html: ${(html.length / 1024).toFixed(1)} KB · bahasa: ${Object.keys(packs).join(', ')} · gambar: ${imgCount}`);
+console.log(`index.html: ${(html.length / 1024).toFixed(1)} KB · bahasa: ${Object.keys(packs).join(', ')} · gambar: ${imgCount} · aset UI: ${uiNames.length}`);
