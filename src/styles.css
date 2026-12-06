@@ -514,3 +514,5 @@ input, textarea { font: inherit; }
 @keyframes glowR { 0% { filter: drop-shadow(0 0 0 #ffd98a); } 40% { filter: drop-shadow(0 0 30px #ffd98a); } 100% { filter: none; } }
 @keyframes glowL { 0% { filter: drop-shadow(0 0 0 #ff6b9a); } 25% { filter: drop-shadow(0 0 30px #ff6b9a); } 50% { filter: drop-shadow(0 0 34px #6bd5ff); } 75% { filter: drop-shadow(0 0 30px #b58cff); } 100% { filter: none; } }
 .card > .btn { width: 100%; margin-top: 8px; }
+.test-note { background: #fff36b; color: var(--ink); border: 3px solid var(--ink); border-radius: 12px; padding: 6px 10px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.test-card { background: #fff7c2; }

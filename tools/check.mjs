@@ -80,6 +80,7 @@ if (chromium && existsSync(join(ROOT, 'index.html'))) {
   await shot('06-result');
   const cur = await page.evaluate(() => window.__lg.Store.L().cur.A);
   if (cur !== 330) err('Münze setelah stage 1 harus 330, dapat ' + cur);
+  await page.evaluate(() => { window.__lg.Store.data.testMode = false; });
   await page.click('#r-gacha');
   await page.waitForSelector('.banner');
   await shot('07-gacha');

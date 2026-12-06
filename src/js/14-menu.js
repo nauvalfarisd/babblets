@@ -34,6 +34,11 @@ Screens.menu = {
     const lang = Content.languages().find(l => l.code === Store.data.lang);
     return `<div class="page">
       <h2 class="page-title">Menu</h2>
+      <div class="card test-card">
+        <label class="lbl">Mode tes (prototipe)</label>
+        <div class="row"><span>Gacha gratis tanpa batas</span><button class="btn ghost sm" id="m-test">${Store.testMode() ? 'Nyala' : 'Mati'}</button></div>
+        <div class="row"><button class="btn ghost sm" id="m-resetcoll">Kosongkan koleksi</button><button class="btn ghost sm" id="m-debug">Menu debug</button></div>
+      </div>
       <div class="card">
         <label class="lbl">Nama pemain</label>
         <div class="row"><input id="m-name" maxlength="16" value="${esc(Store.data.name)}"><button class="btn primary sm" id="m-save">Simpan</button></div>
@@ -64,6 +69,14 @@ Screens.menu = {
     };
     $('#m-lang', el).onclick = () => { Sfx.click(); UI.go('lang'); };
     $('#m-auto', el).onclick = () => { Store.data.autoplay = Store.data.autoplay === false; Store.save(); Sfx.click(); UI.refresh(); };
+    $('#m-test', el).onclick = () => { Store.data.testMode = !Store.testMode(); Store.save(); Sfx.click(); UI.refresh(); };
+    $('#m-debug', el).onclick = () => { Sfx.click(); Debug.open(); };
+    const rc = $('#m-resetcoll', el);
+    rc.onclick = () => {
+      if (!rc.dataset.sure) { rc.dataset.sure = '1'; rc.textContent = 'Ketuk lagi untuk yakin'; return; }
+      const L = Store.L(); L.owned = {}; L.shards = 0; L.pity = {}; L.avatar = null; L.equipped = {}; L.skins = {};
+      Store.save(); UI.toast('Koleksi dikosongkan'); UI.refresh();
+    };
     $('#m-sound', el).onclick = () => { Store.data.sound = Store.data.sound === false; Store.save(); Sfx.click(); UI.refresh(); };
     $('#m-export', el).onclick = () => {
       const code = Store.exportCode();

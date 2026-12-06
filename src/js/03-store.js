@@ -61,6 +61,9 @@ const Store = {
     return this.data.langs[code];
   },
 
+  // Mode tes (prototipe): gacha gratis tanpa batas. Default nyala.
+  testMode() { return this.data.testMode !== false; },
+
   addCur(key, n) {
     const L = this.L();
     L.cur[key] = Math.max(0, (L.cur[key] || 0) + n);

@@ -30,8 +30,10 @@ const Gacha = {
   pull(banner, n) {
     const L = Store.L();
     const cost = banner.cost * n;
-    if ((L.cur[banner.currency] || 0) < cost) return null;
-    L.cur[banner.currency] -= cost;
+    if (!Store.testMode()) {
+      if ((L.cur[banner.currency] || 0) < cost) return null;
+      L.cur[banner.currency] -= cost;
+    }
     const res = [];
     for (let i = 0; i < n; i++) res.push(this.pullOne(banner));
     Store.save();
@@ -55,12 +57,13 @@ Screens.gacha = {
         <div class="rates">${rates}${b.pity ? `<span class="rate">${rarityLabel(b.pity.rarity)} dijamin ≤ tarikan ke-${b.pity.at}</span>` : ''}</div>
         ${locked ? '' : `<div class="banner-info">Koleksi ${have}/${chars.length} · karakter baru dijamin selama rarity belum lengkap</div>
         <div class="row">
-          <button class="btn pull" data-b="${b.id}" data-n="1" ${bal < b.cost ? 'disabled' : ''}>Tarik 1x<small>${curIcon(b.currency, 16)} ${b.cost}</small></button>
-          <button class="btn pull primary" data-b="${b.id}" data-n="10" ${bal < b.cost * 10 ? 'disabled' : ''}>Tarik 10x<small>${curIcon(b.currency, 16)} ${b.cost * 10}</small></button>
+          <button class="btn pull" data-b="${b.id}" data-n="1" ${bal < b.cost && !Store.testMode() ? 'disabled' : ''}>Tarik 1x<small>${curIcon(b.currency, 16)} ${b.cost}</small></button>
+          <button class="btn pull primary" data-b="${b.id}" data-n="10" ${bal < b.cost * 10 && !Store.testMode() ? 'disabled' : ''}>Tarik 10x<small>${curIcon(b.currency, 16)} ${b.cost * 10}</small></button>
         </div>`}
       </div>`;
     }).join('');
-    return `<div class="page"><h2 class="page-title">Gacha</h2>${banners}
+    const test = Store.testMode() ? `<div class="test-note">Mode tes: tarikan gratis tanpa batas. Matikan di Menu.</div>` : '';
+    return `<div class="page"><h2 class="page-title">Gacha</h2>${test}${banners}
       <p class="muted center">Kartu duplikat jadi ${curIcon('shard', 16)} ${esc(meta.shard.name)}. Pakai di halaman Koleksi.</p></div>`;
   },
   mount(el) {

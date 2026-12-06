@@ -30,7 +30,7 @@ const UI = {
     $('#topbar').innerHTML = `
       <button class="avatar" id="tb-avatar" aria-label="Avatar">${av ? charArt(av) : `<div class="avatar-ph">${esc(Store.data.name.slice(0, 1).toUpperCase())}</div>`}</button>
       <div class="tb-name"><b>${esc(Store.data.name)}</b><small>${esc(Content.level(lvl).name || lvl)}</small></div>
-      <div class="tb-cur">${curKeys.map(k => `<span class="pill" title="${esc(curName(k))}">${curIcon(k, 20)}<b id="cur-${k}">${fmt(L.cur[k] || 0)}</b></span>`).join('')}</div>
+      <div class="tb-cur">${curKeys.map(k => `<span class="pill" title="${esc(curName(k))}">${curIcon(k, 20)}<b id="cur-${k}">${Store.testMode() ? '∞' : fmt(L.cur[k] || 0)}</b></span>`).join('')}</div>
       <button class="icon-btn" id="tb-sound" aria-label="Suara">${Icon.sound(Store.data.sound !== false)}</button>`;
     let taps = 0, tt;
     $('#tb-avatar').onclick = () => {
