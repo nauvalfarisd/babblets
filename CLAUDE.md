@@ -1,4 +1,4 @@
-# CLAUDE.md
+# CLAUDE.md — Babblets
 
 Spesifikasi lengkap: `docs/GDD.md`. Baca sebelum mengubah apa pun.
 
@@ -14,11 +14,12 @@ Spesifikasi lengkap: `docs/GDD.md`. Baca sebelum mengubah apa pun.
 - `src/content/<kode>/` — materi per bahasa: `meta.json` (nama bahasa, kode TTS, mata uang, banner), `lessons.json`, `characters.json`. `src/content/languages.json` — daftar bahasa di layar pilih bahasa.
 - Kode game TIDAK boleh berisi materi bahasa. Semua teks bahasa asing ada di `src/content/`.
 - `src/fonts/` — Fredoka (OFL), ditanam base64 saat build.
-- `assets/raw/<kode>/` — gambar asli dari user. `assets/build/<kode>/` — hasil `tools/process_assets.py` (+ `dims.json`).
+- `assets/raw/<kode>/characters/` dan `assets/raw/<kode>/maps/` — gambar asli dari user. `assets/build/<kode>/` — hasil `tools/process_assets.py` (+ `dims.json`).
 
 ## Aturan nama aset
 - Huruf kecil semua. ä/ö/ü → ae/oe/ue, ß → ss. Tanpa spasi.
 - Peta: `maps/a1-1.jpg`
+- Karakter disimpan di `characters/` (jpg/png). Mengganti gambar: upload ulang dengan nama file yang sama, lalu jalankan process_assets + build.
 - Karakter: `c01-teekroete.png` (common), `r08-ampelchamaeleon.png` (rare), `l01-wolpertinger.png` (legendary). Id karakter = bagian sebelum tanda hubung pertama (`c01`).
 - Skin: `c01-teekroete-skin1.png` → id skin `c01-skin1`.
 - Kalau user upload dengan nama lain, ganti nama dengan `git mv` sesuai aturan ini.

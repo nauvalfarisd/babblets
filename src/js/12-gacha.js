@@ -51,7 +51,7 @@ Screens.gacha = {
       const bal = L.cur[b.currency] || 0;
       return `<div class="banner ${locked ? 'locked' : ''}" style="--b1:${b.theme[0]};--b2:${b.theme[1]}">
         <div class="banner-head"><b>${esc(b.name)}</b><span class="pill">${curIcon(b.currency, 18)}<b>${fmt(bal)}</b></span></div>
-        <div class="banner-feat">${locked ? `<div class="locked-msg">${Icon.lock(34)}<span>${esc(b.lockedText || 'Segera')}</span></div>` : feat.map(c => `<div class="feat-char">${charArt(c, { silhouette: !L.owned[c.id], skin: null })}</div>`).join('')}</div>
+        <div class="banner-feat">${locked ? `<div class="locked-msg">${Icon.lock(34)}<span>${esc(b.lockedText || 'Segera')}</span></div>` : feat.map(c => `<div class="feat-char">${charIcon(c, { silhouette: !L.owned[c.id], skin: null })}</div>`).join('')}</div>
         <div class="rates">${rates}${b.pity ? `<span class="rate">${rarityLabel(b.pity.rarity)} dijamin ≤ tarikan ke-${b.pity.at}</span>` : ''}</div>
         ${locked ? '' : `<div class="banner-info">Koleksi ${have}/${chars.length} · karakter baru dijamin selama rarity belum lengkap</div>
         <div class="row">
@@ -79,13 +79,11 @@ Screens.gacha = {
 Screens.reveal = {
   chrome: 'none',
   html({ res }) {
-    const cards = res.map((r, i) => `<button class="rcard r-${r.c.rarity}" data-i="${i}">
-      <div class="rcard-inner">
-        <div class="rcard-back"><span>?</span></div>
-        <div class="rcard-front">${res.length === 1 ? charScene(r.c, { skin: null }) : charIcon(r.c, { skin: null })}<b>${esc(r.c.name)}</b>
-          <small>${r.isNew ? '<i class="new">BARU</i>' : `+${r.shards} ${esc(curName('shard'))}`}</small></div>
-      </div></button>`).join('');
-    return `<div class="reveal ${res.length > 1 ? 'multi' : 'single'}">
+    const one = res.length === 1;
+    const cards = res.map((r, i) => `<div class="rslot ${r.isNew ? 'is-new' : ''}" data-i="${i}">
+      ${Card.html(r.c, { flipped: true, size: one ? 'lg' : 'sm' })}
+      <small class="rtag">${r.isNew ? '<i class="new">BARU</i>' : `+${r.shards} ${esc(curName('shard'))}`}</small></div>`).join('');
+    return `<div class="reveal ${one ? 'single' : 'multi'}">
       <h2>Ketuk kartu untuk membuka</h2>
       <div class="rgrid">${cards}</div>
       <div class="col"><button class="btn ghost" id="rv-all">Buka semua</button>
@@ -94,16 +92,24 @@ Screens.reveal = {
   },
   mount(el, { res }) {
     let opened = 0;
-    const open = (b) => {
-      if (b.classList.contains('open')) return;
-      b.classList.add('open');
-      const r = res[+b.dataset.i];
+    const open = slot => {
+      if (slot.classList.contains('open')) return;
+      slot.classList.add('open');
+      $('.bcard', slot).classList.remove('flipped');
+      const r = res[+slot.dataset.i];
       Sfx.reveal(r.c.rarity);
       opened++;
       if (opened === res.length) { $('#rv-all', el).hidden = true; $('#rv-done', el).hidden = false; }
     };
-    $$('.rcard', el).forEach(b => { b.onclick = () => open(b); });
-    $('#rv-all', el).onclick = () => { $$('.rcard', el).forEach((b, i) => setTimeout(() => open(b), i * 120)); };
+    if (res.length === 1) Card.bind(el, { flip: false });
+    $$('.rslot', el).forEach(s => {
+      s.addEventListener('click', () => {
+        if (!s.classList.contains('open')) open(s);
+        else if (res.length > 1) UI.go('detail', { id: res[+s.dataset.i].c.id, from: 'collection' });
+        else $('.bcard', s).classList.toggle('flipped');
+      });
+    });
+    $('#rv-all', el).onclick = () => { $$('.rslot', el).forEach((s, i) => setTimeout(() => open(s), i * 120)); };
     $('#rv-done', el).onclick = () => { Sfx.click(); UI.go('gacha'); };
   }
 };

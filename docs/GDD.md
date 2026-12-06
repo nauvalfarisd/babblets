@@ -1,4 +1,6 @@
-# Language Gacha — Game Design Document
+# Babblets — Game Design Document
+
+Nama game: **Babblets**. Dipakai di judul halaman, layar awal, dan belakang kartu.
 
 ## Konsep
 Game web belajar bahasa asing: RPG + gacha. Bahasa pertama yang dibuat adalah bahasa Jerman, tapi arsitekturnya harus siap untuk bahasa lain.
@@ -53,11 +55,43 @@ Bahasa lain nanti punya daftar materinya sendiri dengan struktur level yang sama
 - Save di localStorage, plus fitur export/import kode save.
 - Menu debug tersembunyi untuk menambah mata uang dan reset progres.
 
-## Ilustrasi kartu (revisi v0.2)
-- Semua rarity punya latar lingkungan sendiri. Latar TIDAK dihapus.
-- Common dan rare: gambar 4:3, tampil di jendela gambar pada bingkai kartu.
-- Legendary: gambar 2:3, full art (nama di atas gambar).
-- Ikon kecil (koleksi, avatar, sisi peta) diambil dari crop gambar penuh. Titik crop per karakter di `characters.json` → `"icon": {"x": 50, "y": 52, "s": 55}` (persen: pusat x, pusat y, lebar kotak terhadap lebar gambar). Bisa dikoreksi lewat Debug → "Edit crop ikon".
+## Kartu (revisi v0.3)
+Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan teks diisi dari data karakter).
+- Common: bingkai mint tebal dengan outline goyang.
+- Rare: bingkai foil emas tipis, gambar 4:3 utuh, garis emas lurus, bintang berkelip.
+- Legendary: full art 2:3, hologram mengikuti jari dan kemiringan HP, panel kaca. Punya tab "Legende" bila ada teks legenda.
+- Belakang kartu: biru gelap dengan pola siluet, medali bintang emas, nama game di pita.
+- Isi depan: nama, kata pembentuk lengkap dengan artikel + arti, kalimat contoh + terjemahan, habitat.
+- Tanpa ikon speaker. Suara diputar dengan mengetuk nama, kata, kalimat, atau habitat. Ketuk bagian lain kartu untuk membalik.
+
+## Gambar karakter
+- Semua gambar punya latar sendiri. Latar tidak dihapus.
+- Common dan rare 4:3, legendary 2:3. Diubah ke WebP ±800px (800×600 / 534×800), kualitas 78.
+- Ikon kecil (koleksi, avatar, sisi peta) = crop wajah dari gambar penuh. Titik crop di `characters.json` → `"icon": {"x", "y", "s"}` (persen: pusat x, pusat y, lebar kotak terhadap lebar gambar). Koreksi lewat Debug → "Edit crop ikon".
+
+## Aturan habitat
+- Setiap karakter punya habitat yang berbeda (tidak boleh dobel dalam satu bahasa).
+- Common diselang-seling: dalam ruangan ↔ luar ruangan, kota ↔ alam, dan musim yang berbeda, supaya ilustrasinya tidak berulang.
+- Habitat ditulis dalam bahasa target lengkap dengan artikel (contoh: die Küche, der Bahnhof). Legendary boleh memakai habitat khusus (contoh: Legende aus Bayern).
+
+## Karakter Jerman saat ini (Banner A)
+| Id | Nama | Kata pembentuk | Habitat |
+|---|---|---|---|
+| c01 | Teekröte | der Tee + die Kröte | die Küche |
+| c02 | Brezelschlange | die Brezel + die Schlange | die Bäckerei |
+| c03 | Kaktusigel | der Kaktus + der Igel | der Garten |
+| c04 | Sockenmaus | die Socke + die Maus | die Wäscheleine |
+| c05 | Lampenmotte | die Lampe + die Motte | der See |
+| c06 | Käseschnecke | der Käse + die Schnecke | die Alm |
+| c07 | Toasterente | der Toaster + die Ente | der Flohmarkt |
+| c08 | Strandkorbrobbe | der Strandkorb + die Robbe | der Strand |
+| c09 | Radierhamster | der Radiergummi + der Hamster | die Schule |
+| c10 | Kastanienbär | die Kastanie + der Bär | der Park (gambar sementara) |
+| c11 | Stiefelfrosch | der Stiefel + der Frosch | der Bauernhof (gambar sementara) |
+| r08 | Ampelchamäleon | die Ampel + das Chamäleon | die Kreuzung |
+| r09 | Kofferkrabbe | der Koffer + die Krabbe | der Bahnhof |
+| r10 | Weckereule | der Wecker + die Eule | die Dächer |
+| l01 | Wolpertinger | der Hase + das Geweih + die Flügel | Legende aus Bayern (hanya lewat debug untuk sekarang) |
 
 ## Pipeline aset
 - Gambar dibuat di luar dan di-upload ke `assets/raw/<kode-bahasa>/`.
@@ -92,7 +126,7 @@ Bahasa lain nanti punya daftar materinya sendiri dengan struktur level yang sama
   - Stage 5: warna
   - Boss: campuran semua stage
 - Daily dungeon versi sederhana
-- Banner A dengan 10 karakter (7 common, 3 rare), sementara pakai placeholder
+- Banner A: 11 common (c01–c11) + 3 rare (r08–r10). Legendary l01 hanya lewat menu debug.
 - Halaman koleksi dan detail kartu
 - Save + export/import
 

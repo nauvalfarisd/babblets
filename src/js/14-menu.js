@@ -53,7 +53,7 @@ Screens.menu = {
         <div class="row"><span>Autoplay pelafalan</span><button class="btn ghost sm" id="m-auto">${Store.data.autoplay !== false ? 'Nyala' : 'Mati'}</button></div>
         <div class="row"><span>Pelafalan</span><span class="muted">${Speech.available ? 'Didukung' : 'Tidak didukung'}</span></div>
       </div>
-      <p class="muted center" id="m-ver">Language Gacha · prototipe v0.2</p>
+      <p class="muted center" id="m-ver">${GAME_NAME} · prototipe v0.3</p>
     </div>`;
   },
   mount(el) {
@@ -100,7 +100,7 @@ Screens.lang = {
       ${flagSVG(l.flag, 48)}<div><b>${esc(l.name)}</b><small>${esc(l.native)}</small></div>
       <span>${l.active && Content.packOf(l.code) ? (Store.data.langs[l.code] ? 'Lanjut' : 'Mulai') : 'Segera'}</span></button>`).join('');
     return `<div class="page lang-page">
-      <div class="logo"><span>Language</span><b>Gacha</b></div>
+      <div class="logo"><b>${GAME_NAME}</b><span>belajar bahasa, koleksi makhluk lucu</span></div>
       <h2 class="page-title center">Mau belajar bahasa apa?</h2>
       <div class="lang-list">${cards}</div>
       <p class="muted center">Progres, koleksi, dan mata uang disimpan terpisah untuk tiap bahasa.</p>
@@ -129,6 +129,7 @@ const Debug = {
         <button class="btn ghost sm" id="db-unlock">Buka semua stage</button>
         <button class="btn ghost sm" id="db-daily">Reset hadiah harian</button>
         <button class="btn ghost sm" id="db-chars">Dapat semua karakter</button>
+        <button class="btn ghost sm" id="db-leg">Dapat legendary</button>
         <button class="btn ghost sm" id="db-nodes">Edit node peta</button>
         <button class="btn ghost sm" id="db-crop">Edit crop ikon</button>
         <button class="btn danger sm" id="db-reset">Reset progres bahasa ini</button>
@@ -144,6 +145,7 @@ const Debug = {
         $('#db-daily', s).onclick = () => { L.dailyLast = ''; done('Hadiah harian bisa diambil lagi'); };
         $('#db-nodes', s).onclick = () => { MapEdit.on = true; close(); UI.go('map'); };
         $('#db-crop', s).onclick = () => { CropEdit.on = true; Content.chars().forEach(c => { L.owned[c.id] = L.owned[c.id] || 1; }); Store.save(); close(); UI.toast('Buka kartu di Koleksi untuk atur crop'); UI.go('collection'); };
+        $('#db-leg', s).onclick = () => { Content.chars().filter(c => c.rarity === 'legendary').forEach(c => { L.owned[c.id] = (L.owned[c.id] || 0) + 1; }); done('Legendary didapat'); };
         $('#db-chars', s).onclick = () => { Content.chars().forEach(c => { L.owned[c.id] = L.owned[c.id] || 1; }); done('Semua karakter didapat'); };
         // Konfirmasi dengan ketuk dua kali (confirm() diblokir di sebagian browser/iframe)
         const twice = (btn, fn) => { btn.onclick = () => { if (btn.dataset.sure) { fn(); return; } btn.dataset.sure = '1'; btn.textContent = 'Ketuk lagi untuk yakin'; }; };

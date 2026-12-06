@@ -31,38 +31,35 @@ Screens.detail = {
   html({ id }) {
     const c = Content.char(id), L = Store.L(), meta = Content.meta();
     const own = L.owned[id];
-    const colors = meta.articleColors || {};
     const price = meta.shardPrices[c.rarity];
-    const parts = c.parts.map(p => `<button class="part" data-say="${esc((p.art ? p.art + ' ' : '') + p.w)}">
-      ${p.art ? `<i class="art-chip" style="background:${colors[p.art] || '#999'}">${esc(p.art)}</i>` : ''}<b>${esc(p.w)}</b><small>${esc(p.m)}</small></button>`).join('<span class="plus">+</span>');
     const skins = Content.skinsOf(id);
     const skinRow = own && skins.length ? `<div class="sect">Skin</div><div class="skins">
-      <button class="skin ${!L.equipped[id] ? 'on' : ''}" data-skin="">${charArt(c, { skin: null })}<small>Default</small></button>
-      ${skins.map(s => `<button class="skin ${L.equipped[id] === s.id ? 'on' : ''} ${L.skins[s.id] ? '' : 'buy'}" data-skin="${s.id}">${charArt(c, { skin: s.id })}
+      <button class="skin ${!L.equipped[id] ? 'on' : ''}" data-skin="">${charIcon(c, { skin: null })}<small>Default</small></button>
+      ${skins.map(s => `<button class="skin ${L.equipped[id] === s.id ? 'on' : ''} ${L.skins[s.id] ? '' : 'buy'}" data-skin="${s.id}">${charIcon(c, { skin: s.id })}
         <small>${L.skins[s.id] ? esc(s.name) : `${curIcon('shard', 14)} ${meta.shardPrices.skin}`}</small></button>`).join('')}
     </div>` : '';
+    const source = c.banner ? 'gacha' : 'menu debug (sementara)';
     return `<div class="page detail r-${c.rarity}">
       <div class="page-head"><button class="icon-btn" id="d-back">${Icon.back()}</button><div><small>${rarityLabel(c.rarity)} · ${esc(c.id.toUpperCase())}</small><b>${own ? esc(c.name) : '???'}</b></div></div>
-      <div class="detail-card">
-        <div class="detail-art ${CropEdit.on ? 'cropping' : ''}">${charCard(c, { silhouette: !own })}${CropEdit.on ? '<div class="crop-box" id="crop-box"></div>' : ''}</div>
-        ${CropEdit.on ? `<div class="crop-panel"><div class="row"><span>Ukuran</span><input type="range" id="crop-s" min="15" max="100" value="${(c.icon || {}).s || 55}"><span class="crop-prev" id="crop-prev">${charIcon(c)}</span></div>
-          <textarea id="crop-out" readonly></textarea><div class="row"><button class="btn primary sm" id="crop-copy">Salin</button><button class="btn ghost sm" id="crop-done">Selesai</button></div></div>` : ''}
-        ${own ? `<div class="detail-name">${esc(c.name)} ${UI.speakBtn(c.name)}</div>
-        <div class="parts">${parts}</div>
-        <p class="desc">${esc(c.desc)}</p>
-        <div class="row small"><span class="muted">Dimiliki: ${own}</span>
+      ${CropEdit.on ? `<div class="detail-card"><div class="detail-art cropping">${charScene(c, { skin: null })}<div class="crop-box" id="crop-box"></div></div>
+        <div class="crop-panel"><div class="row"><span>Ukuran</span><input type="range" id="crop-s" min="10" max="100" value="${(c.icon || {}).s || 55}"><span class="crop-prev" id="crop-prev">${charIcon(c)}</span></div>
+        <textarea id="crop-out" readonly></textarea><div class="row"><button class="btn primary sm" id="crop-copy">Salin</button><button class="btn ghost sm" id="crop-done">Selesai</button></div></div></div>`
+      : `<div class="card-stage">${Card.html(c, { silhouette: !own, size: 'lg' })}</div>
+      <p class="hint">${own ? 'Ketuk kalimat untuk mendengar. Ketuk kartu untuk membalik.' : 'Ketuk kartu untuk membalik.'}</p>
+      <div class="card">
+        ${own ? `<div class="row small"><span class="muted">Dimiliki: ${own}</span>
           <button class="btn ghost sm" id="d-avatar" ${L.avatar === id ? 'disabled' : ''}>${L.avatar === id ? 'Avatar aktif' : 'Jadikan avatar'}</button></div>`
-        : `<p class="muted center">Belum dimiliki. Dapatkan dari gacha atau beli dengan ${esc(meta.shard.name)}.</p>
+        : `<p class="muted center">Belum dimiliki. Dapatkan dari ${source} atau beli dengan ${esc(meta.shard.name)}.</p>
         <button class="btn primary" id="d-buy" ${L.shards < price ? 'disabled' : ''}>Beli · ${curIcon('shard', 18)} ${price}</button>
         <p class="muted center">Saldo: ${fmt(L.shards)} ${esc(meta.shard.name)}</p>`}
-      </div>
+      </div>`}
       ${skinRow}
     </div>`;
   },
   mount(el, p) {
     const id = p.id, c = Content.char(id), L = Store.L(), meta = Content.meta();
-    UI.bindSpeak(el);
     if (CropEdit.on) CropEdit.mount(el, c);
+    else Card.bind(el);
     $('#d-back', el).onclick = () => { Sfx.click(); UI.go(p.from || 'collection'); };
     const av = $('#d-avatar', el);
     if (av) av.onclick = () => { L.avatar = id; Store.save(); Sfx.click(); UI.refresh(); };

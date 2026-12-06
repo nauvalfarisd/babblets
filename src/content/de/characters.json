@@ -1,78 +1,149 @@
 {
+  "_doc": "Gambar: assets/raw/de/characters/<id>-<nama>.jpg (common/rare 4:3, legendary 2:3, latar tidak dihapus). icon = titik crop wajah dalam persen: x,y = pusat, s = lebar kotak terhadap lebar gambar. Koreksi lewat Debug > Edit crop ikon. banner null = tidak keluar di gacha.",
   "characters": [
     {
       "id": "c01",
-      "name": "Maiskatze",
+      "name": "Teekröte",
       "rarity": "common",
       "banner": "A",
       "parts": [
         {
           "art": "der",
-          "w": "Mais",
-          "m": "jagung"
+          "w": "Tee",
+          "m": "teh"
         },
         {
           "art": "die",
-          "w": "Katze",
-          "m": "kucing"
+          "w": "Kröte",
+          "m": "kodok"
         }
       ],
-      "desc": "Kucing bertubuh jagung. Kalau senang, bulirnya meletup jadi popcorn.",
-      "ph": {
-        "body": "#f6c945",
-        "accent": "#7cc35a",
-        "ears": "cat",
-        "pattern": "dots",
-        "env": {
-          "top": "#bfe8a0",
-          "ground": "#f6d36b",
-          "kind": "field"
-        }
+      "ex": {
+        "de": "Die Teekröte ist immer warm.",
+        "id": "Teekröte selalu hangat."
       },
+      "habitat": "die Küche",
       "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
+        "x": 38,
+        "y": 54,
+        "s": 34
       }
     },
     {
       "id": "c02",
-      "name": "Apfelhund",
+      "name": "Brezelschlange",
+      "rarity": "common",
+      "banner": "A",
+      "parts": [
+        {
+          "art": "die",
+          "w": "Brezel",
+          "m": "pretzel"
+        },
+        {
+          "art": "die",
+          "w": "Schlange",
+          "m": "ular"
+        }
+      ],
+      "ex": {
+        "de": "Die Brezelschlange riecht gut.",
+        "id": "Brezelschlange baunya enak."
+      },
+      "habitat": "die Bäckerei",
+      "icon": {
+        "x": 60,
+        "y": 30,
+        "s": 28
+      }
+    },
+    {
+      "id": "c03",
+      "name": "Kaktusigel",
       "rarity": "common",
       "banner": "A",
       "parts": [
         {
           "art": "der",
-          "w": "Apfel",
-          "m": "apel"
+          "w": "Kaktus",
+          "m": "kaktus"
         },
         {
           "art": "der",
-          "w": "Hund",
-          "m": "anjing"
+          "w": "Igel",
+          "m": "landak"
         }
       ],
-      "desc": "Anjing apel yang setia. Ekornya tangkai daun yang selalu bergoyang.",
-      "ph": {
-        "body": "#ef5b5b",
-        "accent": "#6bbf59",
-        "ears": "floppy",
-        "pattern": "none",
-        "env": {
-          "top": "#cdeffd",
-          "ground": "#8fd16a",
-          "kind": "orchard"
-        }
+      "ex": {
+        "de": "Der Kaktusigel schläft im Garten.",
+        "id": "Kaktusigel tidur di kebun."
       },
+      "habitat": "der Garten",
       "icon": {
         "x": 50,
-        "y": 52,
-        "s": 55
+        "y": 49,
+        "s": 30
       }
     },
     {
-      "id": "c03",
-      "name": "Käsemaus",
+      "id": "c04",
+      "name": "Sockenmaus",
+      "rarity": "common",
+      "banner": "A",
+      "parts": [
+        {
+          "art": "die",
+          "w": "Socke",
+          "m": "kaus kaki"
+        },
+        {
+          "art": "die",
+          "w": "Maus",
+          "m": "tikus"
+        }
+      ],
+      "ex": {
+        "de": "Die Sockenmaus ist rot und weiß.",
+        "id": "Sockenmaus berwarna merah dan putih."
+      },
+      "habitat": "die Wäscheleine",
+      "icon": {
+        "x": 49,
+        "y": 40,
+        "s": 28
+      }
+    },
+    {
+      "id": "c05",
+      "name": "Lampenmotte",
+      "rarity": "common",
+      "banner": "A",
+      "parts": [
+        {
+          "art": "die",
+          "w": "Lampe",
+          "m": "lampu"
+        },
+        {
+          "art": "die",
+          "w": "Motte",
+          "m": "ngengat"
+        }
+      ],
+      "ex": {
+        "de": "Die Lampenmotte liebt das Licht.",
+        "id": "Lampenmotte suka cahaya."
+      },
+      "habitat": "der See",
+      "icon": {
+        "x": 32,
+        "y": 45,
+        "s": 28
+      }
+    },
+    {
+      "id": "c06",
+      "name": "Käseschnecke",
       "rarity": "common",
       "banner": "A",
       "parts": [
@@ -83,73 +154,115 @@
         },
         {
           "art": "die",
-          "w": "Maus",
-          "m": "tikus"
+          "w": "Schnecke",
+          "m": "siput"
         }
       ],
-      "desc": "Tikus keju berlubang. Lubangnya dipakai untuk menyimpan camilan.",
-      "ph": {
-        "body": "#ffd76a",
-        "accent": "#f2a65a",
-        "ears": "round",
-        "pattern": "holes",
-        "env": {
-          "top": "#f7e2c0",
-          "ground": "#c99a6b",
-          "kind": "kitchen"
-        }
+      "ex": {
+        "de": "Die Käseschnecke ist sehr langsam.",
+        "id": "Käseschnecke sangat lambat."
       },
+      "habitat": "die Alm",
       "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
+        "x": 47,
+        "y": 49,
+        "s": 28
       }
     },
     {
-      "id": "c04",
-      "name": "Wolkenschaf",
+      "id": "c07",
+      "name": "Toasterente",
+      "rarity": "common",
+      "banner": "A",
+      "parts": [
+        {
+          "art": "der",
+          "w": "Toaster",
+          "m": "pemanggang roti"
+        },
+        {
+          "art": "die",
+          "w": "Ente",
+          "m": "bebek"
+        }
+      ],
+      "ex": {
+        "de": "Die Toasterente frühstückt gern.",
+        "id": "Toasterente suka sarapan."
+      },
+      "habitat": "der Flohmarkt",
+      "icon": {
+        "x": 50,
+        "y": 60,
+        "s": 30
+      }
+    },
+    {
+      "id": "c08",
+      "name": "Strandkorbrobbe",
+      "rarity": "common",
+      "banner": "A",
+      "parts": [
+        {
+          "art": "der",
+          "w": "Strandkorb",
+          "m": "kursi pantai"
+        },
+        {
+          "art": "die",
+          "w": "Robbe",
+          "m": "anjing laut"
+        }
+      ],
+      "ex": {
+        "de": "Die Strandkorbrobbe schläft am Strand.",
+        "id": "Strandkorbrobbe tidur di pantai."
+      },
+      "habitat": "der Strand",
+      "icon": {
+        "x": 38,
+        "y": 53,
+        "s": 30
+      }
+    },
+    {
+      "id": "c09",
+      "name": "Radierhamster",
+      "rarity": "common",
+      "banner": "A",
+      "parts": [
+        {
+          "art": "der",
+          "w": "Radiergummi",
+          "m": "penghapus"
+        },
+        {
+          "art": "der",
+          "w": "Hamster",
+          "m": "hamster"
+        }
+      ],
+      "ex": {
+        "de": "Der Radierhamster macht alles sauber.",
+        "id": "Radierhamster membersihkan semuanya."
+      },
+      "habitat": "die Schule",
+      "icon": {
+        "x": 33,
+        "y": 62,
+        "s": 30
+      }
+    },
+    {
+      "id": "c10",
+      "name": "Kastanienbär",
       "rarity": "common",
       "banner": "A",
       "parts": [
         {
           "art": "die",
-          "w": "Wolke",
-          "m": "awan"
-        },
-        {
-          "art": "das",
-          "w": "Schaf",
-          "m": "domba"
-        }
-      ],
-      "desc": "Domba awan yang melayang pelan. Kalau sedih, turun hujan kecil.",
-      "ph": {
-        "body": "#f4f8ff",
-        "accent": "#9ec9f5",
-        "ears": "floppy",
-        "pattern": "fluff",
-        "env": {
-          "top": "#bfe3ff",
-          "ground": "#e9f6ff",
-          "kind": "sky"
-        }
-      },
-      "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
-      }
-    },
-    {
-      "id": "c05",
-      "name": "Brotbär",
-      "rarity": "common",
-      "banner": "A",
-      "parts": [
-        {
-          "art": "das",
-          "w": "Brot",
-          "m": "roti"
+          "w": "Kastanie",
+          "m": "kastanye"
         },
         {
           "art": "der",
@@ -157,34 +270,27 @@
           "m": "beruang"
         }
       ],
-      "desc": "Beruang roti hangat. Wangi panggangannya tercium dari jauh.",
-      "ph": {
-        "body": "#d9a066",
-        "accent": "#a8693a",
-        "ears": "round",
-        "pattern": "crust",
-        "env": {
-          "top": "#ffe2b8",
-          "ground": "#d9a066",
-          "kind": "kitchen"
-        }
+      "ex": {
+        "de": "Der Kastanienbär sammelt Kastanien.",
+        "id": "Kastanienbär mengumpulkan kastanye."
       },
+      "habitat": "der Park",
       "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
+        "x": 36,
+        "y": 64,
+        "s": 28
       }
     },
     {
-      "id": "c06",
-      "name": "Tomatenfrosch",
+      "id": "c11",
+      "name": "Stiefelfrosch",
       "rarity": "common",
       "banner": "A",
       "parts": [
         {
-          "art": "die",
-          "w": "Tomate",
-          "m": "tomat"
+          "art": "der",
+          "w": "Stiefel",
+          "m": "sepatu bot"
         },
         {
           "art": "der",
@@ -192,69 +298,83 @@
           "m": "katak"
         }
       ],
-      "desc": "Katak tomat yang lompat-lompat. Mahkota daunnya tak pernah lepas.",
-      "ph": {
-        "body": "#f0533f",
-        "accent": "#4caf50",
-        "ears": "frog",
-        "pattern": "none",
-        "env": {
-          "top": "#c9f0ff",
-          "ground": "#7cc35a",
-          "kind": "pond"
-        }
+      "ex": {
+        "de": "Der Stiefelfrosch springt in die Pfütze.",
+        "id": "Stiefelfrosch melompat ke genangan."
       },
+      "habitat": "der Bauernhof",
       "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
-      }
-    },
-    {
-      "id": "c07",
-      "name": "Lampenfisch",
-      "rarity": "common",
-      "banner": "A",
-      "parts": [
-        {
-          "art": "die",
-          "w": "Lampe",
-          "m": "lampu"
-        },
-        {
-          "art": "der",
-          "w": "Fisch",
-          "m": "ikan"
-        }
-      ],
-      "desc": "Ikan lampu penerang laut dalam. Sinarnya berubah sesuai mood.",
-      "ph": {
-        "body": "#5ec8e5",
-        "accent": "#ffe66d",
-        "ears": "fin",
-        "pattern": "stripes",
-        "env": {
-          "top": "#1d3d6b",
-          "ground": "#2e6aa3",
-          "kind": "sea"
-        }
-      },
-      "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
+        "x": 55,
+        "y": 42,
+        "s": 26
       }
     },
     {
       "id": "r08",
-      "name": "Blitzeule",
+      "name": "Ampelchamäleon",
+      "rarity": "rare",
+      "banner": "A",
+      "parts": [
+        {
+          "art": "die",
+          "w": "Ampel",
+          "m": "lampu lalu lintas"
+        },
+        {
+          "art": "das",
+          "w": "Chamäleon",
+          "m": "bunglon"
+        }
+      ],
+      "ex": {
+        "de": "Bei Rot wartet das Ampelchamäleon.",
+        "id": "Saat lampu merah, Ampelchamäleon menunggu."
+      },
+      "habitat": "die Kreuzung",
+      "icon": {
+        "x": 28,
+        "y": 27,
+        "s": 24
+      }
+    },
+    {
+      "id": "r09",
+      "name": "Kofferkrabbe",
       "rarity": "rare",
       "banner": "A",
       "parts": [
         {
           "art": "der",
-          "w": "Blitz",
-          "m": "petir"
+          "w": "Koffer",
+          "m": "koper"
+        },
+        {
+          "art": "die",
+          "w": "Krabbe",
+          "m": "kepiting"
+        }
+      ],
+      "ex": {
+        "de": "Die Kofferkrabbe wartet auf den Zug.",
+        "id": "Kofferkrabbe menunggu kereta."
+      },
+      "habitat": "der Bahnhof",
+      "icon": {
+        "x": 47,
+        "y": 72,
+        "s": 24
+      }
+    },
+    {
+      "id": "r10",
+      "name": "Weckereule",
+      "rarity": "rare",
+      "banner": "A",
+      "parts": [
+        {
+          "art": "der",
+          "w": "Wecker",
+          "m": "jam weker"
         },
         {
           "art": "die",
@@ -262,117 +382,52 @@
           "m": "burung hantu"
         }
       ],
-      "desc": "Burung hantu petir. Bulunya berdesis listrik saat badai.",
-      "ph": {
-        "body": "#6c5ce7",
-        "accent": "#ffeaa7",
-        "ears": "tuft",
-        "pattern": "bolt",
-        "env": {
-          "top": "#2b2e6b",
-          "ground": "#4b4f9a",
-          "kind": "night"
-        }
+      "ex": {
+        "de": "Die Weckereule wartet auf die Sonne.",
+        "id": "Weckereule menunggu matahari."
       },
-      "oldIds": [
-        "c08"
-      ],
+      "habitat": "die Dächer",
       "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
+        "x": 37,
+        "y": 72,
+        "s": 26
       }
     },
     {
-      "id": "r09",
-      "name": "Kaktusdrache",
-      "rarity": "rare",
-      "banner": "A",
+      "id": "l01",
+      "name": "Wolpertinger",
+      "rarity": "legendary",
+      "banner": null,
+      "debugOnly": true,
       "parts": [
-        {
-          "art": "der",
-          "w": "Kaktus",
-          "m": "kaktus"
-        },
-        {
-          "art": "der",
-          "w": "Drache",
-          "m": "naga"
-        }
-      ],
-      "desc": "Naga kaktus dari gurun selatan. Napasnya hangat tapi tidak membakar.",
-      "ph": {
-        "body": "#58b368",
-        "accent": "#ff8fab",
-        "ears": "horn",
-        "pattern": "spikes",
-        "env": {
-          "top": "#ffe0a3",
-          "ground": "#f2c46d",
-          "kind": "desert"
-        }
-      },
-      "oldIds": [
-        "c09"
-      ],
-      "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
-      }
-    },
-    {
-      "id": "r10",
-      "name": "Raketenhase",
-      "rarity": "rare",
-      "banner": "A",
-      "parts": [
-        {
-          "art": "die",
-          "w": "Rakete",
-          "m": "roket"
-        },
         {
           "art": "der",
           "w": "Hase",
           "m": "kelinci"
+        },
+        {
+          "art": "das",
+          "w": "Geweih",
+          "m": "tanduk rusa"
+        },
+        {
+          "art": "die",
+          "w": "Flügel",
+          "m": "sayap"
         }
       ],
-      "desc": "Kelinci roket super cepat. Telinganya jadi sirip saat meluncur.",
-      "ph": {
-        "body": "#e8ecf2",
-        "accent": "#ff6b6b",
-        "ears": "long",
-        "pattern": "window",
-        "env": {
-          "top": "#1b1f4a",
-          "ground": "#3a3f80",
-          "kind": "space"
-        }
+      "ex": {
+        "de": "Nur wer leise ist, sieht ihn im Mondlicht.",
+        "id": "Hanya yang tenang yang bisa melihatnya di bawah cahaya bulan."
       },
-      "oldIds": [
-        "c10"
-      ],
+      "habitat": "Legende aus Bayern",
+      "legend": "Makhluk hutan dari cerita rakyat Bayern: kelinci bertanduk rusa dan bersayap, yang konon hanya terlihat oleh orang yang sabar dan tenang di malam bulan purnama.",
       "icon": {
-        "x": 50,
-        "y": 52,
-        "s": 55
+        "x": 54,
+        "y": 32,
+        "s": 40
       }
     }
   ],
-  "skins": [
-    {
-      "id": "c01-skin1",
-      "char": "c01",
-      "name": "Maiskatze Biru Malam",
-      "filter": "hue-rotate(180deg) saturate(1.2)"
-    },
-    {
-      "id": "c04-skin1",
-      "char": "c04",
-      "name": "Wolkenschaf Senja",
-      "filter": "sepia(0.6) hue-rotate(-30deg) saturate(2)"
-    }
-  ],
-  "_doc": "icon = titik crop ikon (persen dari gambar): x,y = pusat, s = lebar kotak ikon dalam % lebar gambar. Gambar: assets/raw/de/<id>-<nama>.png"
+  "skins": []
 }

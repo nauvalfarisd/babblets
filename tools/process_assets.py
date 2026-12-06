@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Proses aset gambar: assets/raw/<kode>/ -> assets/build/<kode>/ (WebP kualitas 80).
+"""Proses aset gambar: assets/raw/<kode>/ -> assets/build/<kode>/ (WebP kualitas 78).
 
 Karakter (latar lingkungan TIDAK dihapus):
-  cNN-nama.png / rNN-nama.png  -> 4:3, 640x480 (common/rare, jendela gambar)
-  lNN-nama.png                 -> 2:3, 512x768 (legendary, full art)
+  characters/cNN-nama.jpg / rNN-nama.jpg -> 4:3, 800x600 (common/rare)
+  characters/lNN-nama.jpg                -> 2:3, 534x800 (legendary, full art)
+  (file di assets/raw/<kode>/ langsung juga diterima)
   cNN-nama-skin1.png           -> skin, rasio sama dengan karakternya
   Jika rasio gambar tidak pas, dipotong di tengah.
 Peta:
   maps/a1-1.jpg                -> lebar 768, rasio asli
+Semua WebP kualitas 78.
 
 Juga menulis assets/build/<kode>/dims.json (ukuran tiap gambar) untuk crop ikon.
 Aturan nama: huruf kecil, ä/ö/ü -> ae/oe/ue, ß -> ss, tanpa spasi.
@@ -28,6 +30,7 @@ RAW = ROOT / "assets" / "raw"
 OUT = ROOT / "assets" / "build"
 EXT = (".png", ".jpg", ".jpeg", ".webp")
 CHAR_RE = re.compile(r"^([crl])(\d{2})-[a-z0-9]+(-skin\d+)?$")
+QUALITY = 78
 MAP_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
@@ -40,10 +43,10 @@ def process_char(src, dst):
     m = CHAR_RE.match(src.stem)
     img = Image.open(src).convert("RGB")
     if m.group(1) == "l":
-        img = fit_ratio(img, 2, 3, (512, 768))
+        img = fit_ratio(img, 2, 3, (534, 800))
     else:
-        img = fit_ratio(img, 4, 3, (640, 480))
-    img.save(dst, "WEBP", quality=80, method=6)
+        img = fit_ratio(img, 4, 3, (800, 600))
+    img.save(dst, "WEBP", quality=QUALITY, method=6)
     return img.size
 
 
@@ -51,7 +54,7 @@ def process_map(src, dst):
     img = Image.open(src).convert("RGB")
     if img.width > 768:
         img = img.resize((768, round(img.height * 768 / img.width)), Image.LANCZOS)
-    img.save(dst, "WEBP", quality=80, method=6)
+    img.save(dst, "WEBP", quality=QUALITY, method=6)
     return img.size
 
 
@@ -65,7 +68,8 @@ def main():
         dims_path = out_dir / "dims.json"
         dims = json.loads(dims_path.read_text()) if dims_path.exists() else {}
         jobs = []
-        for src in sorted(lang_dir.glob("*")):
+        char_files = sorted(lang_dir.glob("*")) + (sorted((lang_dir / "characters").glob("*")) if (lang_dir / "characters").is_dir() else [])
+        for src in char_files:
             if src.suffix.lower() not in EXT:
                 continue
             m = CHAR_RE.match(src.stem)

@@ -35,7 +35,7 @@ for (const code of readdirSync(cdir)) {
   for (const c of chars.characters) {
     if (cids.has(c.id)) err(`${code}: id karakter ganda ${c.id}`);
     cids.add(c.id);
-    if (!meta.banners.some(b => b.id === c.banner)) err(`${code}/${c.id}: banner tidak ada`);
+    if (c.banner !== null && !meta.banners.some(b => b.id === c.banner)) err(`${code}/${c.id}: banner tidak ada`);
     if (!c.parts || c.parts.length < 2) err(`${code}/${c.id}: parts < 2`);
   }
   for (const s of chars.skins || []) if (!cids.has(s.char)) err(`${code}/${s.id}: karakter skin tidak ada`);
