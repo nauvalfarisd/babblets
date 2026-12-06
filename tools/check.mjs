@@ -58,6 +58,7 @@ if (chromium && existsSync(join(ROOT, 'index.html'))) {
   await page.goto(pathToFileURL(join(ROOT, 'index.html')).href);
   const shot = async n => { if (shots) { mkdirSync(shots, { recursive: true }); await page.screenshot({ path: join(shots, n + '.png') }); } };
   await shot('01-lang');
+  await page.click('#sp-go');
   await page.click('.lang-card[data-code="de"]');
   await page.waitForSelector('.map-screen');
   await shot('02-map-intro');

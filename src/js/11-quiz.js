@@ -9,12 +9,12 @@ Screens.lesson = {
         ${v.color ? `<span class="swatch" style="background:${v.color}"></span>` : ''}
         <span class="vw">${v.art ? `<i class="art-chip" style="background:${colors[v.art] || '#999'}">${esc(v.art)}</i>` : ''}${esc(v.w)}</span>
         <span class="vm">${esc(v.m)}</span>
-        <span class="vs">${Icon.speaker(18)}</span>
+        <span class="vs"></span>
       </button>`).join('');
     return `<div class="page">
-      <div class="page-head"><button class="icon-btn" id="l-back">${Icon.back()}</button><div><small>${esc(s.chapter.id)} · Stage ${s.num}</small><b>${esc(s.title)}</b></div></div>
-      <p class="lead">${esc(s.intro || '')}</p>
-      <div class="vocab-list">${vocab}</div>
+      <div class="page-head"><button class="ui-btn ui-back" id="l-back" aria-label="Kembali"></button><div><small>${esc(s.chapter.id)} · Stage ${s.num}</small><b>${esc(s.title)}</b></div></div>
+      <div class="lesson-panel"><p class="lead">${esc(s.intro || '')}</p>
+      <div class="vocab-list">${vocab}</div></div>
       ${Speech.available ? '' : '<p class="muted">Browser ini tidak mendukung suara pelafalan.</p>'}
       <div class="bottom-cta"><button class="cta" id="l-go">${Icon.play(20)} Mulai Soal</button></div>
     </div>`;
@@ -82,6 +82,7 @@ const Quiz = {
       }
     }
     if (reward) L.cur[ck] = (L.cur[ck] || 0) + reward;
+    if (passed) Store.bumpStreak();
     Store.save();
     UI.go('result', { passed, pct, correct: st.correct, total, reward, ck, mode: st.mode, stageId: st.stage && st.stage.id });
   }
@@ -113,10 +114,12 @@ Screens.quiz = {
         <div class="qbar"><div class="qbar-fill" style="width:${prog}%"></div></div>${hearts_}</div>
       <div class="q-stack">
         <div class="q-illus">${illus}</div>
+        <div class="q-panel">
         <div class="quiz-title">${esc(title)}</div>
         <div class="q-prompt">${esc(q.prompt)}</div>
         ${main ? `<div class="q-main">${main}</div>` : ''}
         <div class="opts ${q.type === 'article' ? 'opts-row' : ''}">${opts}</div>
+        </div>
       </div>
       <div class="feedback" id="fb"></div>
     </div>`;

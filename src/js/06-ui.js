@@ -7,6 +7,7 @@ const UI = {
 
   go(name, params = {}) {
     const scr = Screens[name];
+    if (name === 'menu' && this.current !== 'menu') this.back = this.current;
     this.current = name; this.params = params;
     const app = $('#app');
     const chrome = scr.chrome || 'full';
@@ -25,12 +26,11 @@ const UI = {
     const L = Store.L(), meta = Content.meta();
     const next = Content.nextStage();
     const lvl = next ? next.level : Content.flat()[Content.flat().length - 1].level;
-    const av = L.avatar ? Content.char(L.avatar) : null;
     // Pill mata uang: A = Münze (koin), B = Sterne (permata)
     const pills = ['A', 'B'].filter(k => meta.currencies[k]).map(k => `<button class="tb-pill ${k === 'A' ? 'munze' : 'sterne'}" data-cur="${k}" aria-label="${esc(curName(k))}"><b id="cur-${k}">${Store.testMode() ? '∞' : fmtShort(L.cur[k] || 0)}</b></button>`).join('');
     $('#topbar').innerHTML = `
       <button class="tb-badge" id="tb-avatar" aria-label="Profil">
-        <span class="tb-av">${av ? charIcon(av) : `<i>${esc(Store.data.name.slice(0, 1).toUpperCase())}</i>`}</span>
+        <span class="tb-av">${playerIcon()}</span>
         <span class="tb-name"><b>${esc(Store.data.name)}</b><small>${esc(Content.level(lvl).name || lvl)}</small></span>
       </button>
       <div class="tb-cur">${pills}</div>
@@ -41,27 +41,13 @@ const UI = {
       if (taps >= 5) { taps = 0; Debug.open(); }
     };
     $$('#topbar .tb-pill').forEach(b => { b.onclick = () => { Sfx.click(); UI.toast(`${curName(b.dataset.cur)} didapat dari stage dan dungeon`); }; });
-    $('#tb-menu').onclick = () => { Sfx.click(); this.settings(); };
-  },
-
-  // Pengaturan cepat dari tombol roda gigi
-  settings() {
-    const sw = (id, on, label) => `<div class="set-row"><span>${label}</span><button class="ui-switch ${on ? 'on' : ''}" id="${id}" aria-label="${label}"></button></div>`;
-    this.sheet(`<div class="sheet-title">Pengaturan</div>
-      ${sw('st-sound', Store.data.sound !== false, 'Efek suara')}
-      ${sw('st-auto', Store.data.autoplay !== false, 'Putar suara otomatis')}
-      <div class="row"><button class="btn ghost" data-close>Tutup</button><button class="btn primary" id="st-menu">Menu lengkap</button></div>`,
-      (s, close) => {
-        $('#st-sound', s).onclick = e => { Store.data.sound = Store.data.sound === false; Store.save(); e.currentTarget.classList.toggle('on', Store.data.sound !== false); Sfx.click(); };
-        $('#st-auto', s).onclick = e => { Store.data.autoplay = Store.data.autoplay === false; Store.save(); e.currentTarget.classList.toggle('on', Store.data.autoplay !== false); Sfx.click(); };
-        $('#st-menu', s).onclick = () => { Sfx.click(); close(); UI.go('menu'); };
-      });
+    $('#tb-menu').onclick = () => { Sfx.click(); UI.go('menu'); };
   },
 
   nav() {
     const items = [
       ['map', 'Peta', 'var(--ui-glyph-peta)'], ['dungeon', 'Dungeon', 'var(--ui-glyph-dungeon)'], ['gacha', 'Gacha', 'var(--ui-glyph-gacha)'],
-      ['collection', 'Koleksi', 'var(--ui-glyph-koleksi)'], ['menu', 'Profil', 'var(--ui-glyph-profil)']];
+      ['collection', 'Koleksi', 'var(--ui-glyph-koleksi)'], ['profile', 'Profil', 'var(--ui-glyph-profil)']];
     const cur = this.current === 'detail' ? 'collection' : this.current;
     $('#nav').innerHTML = items.map(([id, label, ic]) => `<button data-go="${id}" class="${cur === id ? 'on' : ''}"><i class="nav-ic" style="background-image:${ic}"></i><span>${label}</span></button>`).join('');
     $$('#nav button').forEach(b => { b.onclick = () => { Sfx.click(); UI.go(b.dataset.go); }; });
@@ -107,3 +93,15 @@ function hearts(lives, max) { return Array.from({ length: max }, (_, i) => `<i c
 
 // Angka ringkas untuk pill (123456 -> 123K) supaya muat di 360px
 function fmtShort(n) { return n >= 1e6 ? (Math.floor(n / 1e5) / 10).toLocaleString('id-ID') + 'M' : n >= 1e4 ? Math.floor(n / 1000) + 'K' : fmt(n); }
+
+// Karakter avatar pemain: pilihan pemain, atau karakter pertama yang dimiliki. Null kalau belum punya.
+function playerChar() {
+  const L = Store.L();
+  if (L.avatar && L.owned[L.avatar]) return Content.char(L.avatar);
+  return Content.chars().find(c => L.owned[c.id]) || null;
+}
+// Ikon avatar: ikon karakter, atau kapsul kalau belum punya karakter
+function playerIcon() {
+  const c = playerChar();
+  return c ? charIcon(c) : '<i class="egg-icon"></i>';
+}

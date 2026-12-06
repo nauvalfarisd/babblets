@@ -145,3 +145,12 @@ Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan t
 - Tombol ditekan: turun 3px dan sedikit gelap. Nonaktif: aset *-nonaktif.
 - Bottom nav: ikon (tanpa ubinnya) di dalam slot-kosong; tab aktif memakai ubin kuning (kalender-hari-ini).
 - Isi hijau bar progres dan pancaran gacha dibuat kode.
+
+## Revisi v0.5
+- Ilustrasi soal: figur selalu hewan lucu (beruang, rubah, kucing, ayam, burung hantu), tidak pernah manusia. Kata `person` di materi digambar sebagai hewan; pilih dengan `animal=bear|fox|cat|chicken|owl`, kalau tidak ada dipilih dari warna baju.
+- Avatar pemain: ikon karakter pilihan / karakter pertama yang dimiliki, atau kapsul kalau belum punya.
+- Layar pembuka (bg-pembuka + logo melayang + tombol Mulai) sebelum pilih bahasa/peta.
+- Latar layar: Dungeon, Gacha, Koleksi, Profil memakai bg-* (cover). Peta tetap gambar pulau.
+- Tab Profil: bingkai profil, 3 kartu favorit, statistik (kartu, stage, streak harian). Pengaturan dan debug lewat tombol roda gigi di top bar.
+- Mode tes (gacha gratis) default mati, hanya dari menu debug.
+- Koleksi: gambar penuh (cover) di jendela kartu; kartu terkunci tampil gelap abu-abu.

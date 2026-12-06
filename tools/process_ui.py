@@ -5,6 +5,9 @@
 - Turunan otomatis:
   glyph-<nama>.webp   ikon tanpa ubin kayu (ikon-peta -> glyph-peta), untuk bottom nav
   bar-progres-kosong  bar progres tanpa isi hijau (isi dibuat kode)
+  panel-besar-polos   panel besar tanpa tombol X di pojok kanan atas
+- assets/raw/ui/logo.png -> latar putih dibuang, ruang kosong dipotong -> assets/ui/logo.png
+- assets/raw/ui/bg-*.png -> assets/build/ui/bg-*.webp (lebar maks 1080, kualitas 75, tidak diperbesar)
 Dipanggil otomatis oleh tools/build.mjs kalau ada PNG yang lebih baru.
 Pakai: python3 tools/process_ui.py [--force]
 """
@@ -62,6 +65,35 @@ def bar_empty(im):
     return out
 
 
+def panel_plain(im):
+    """Cerminkan separuh kiri ke kanan: tombol X di pojok kanan atas hilang."""
+    w, h = im.size
+    out = im.copy()
+    left = im.crop((0, 0, w // 2, h))
+    out.paste(left.transpose(Image.FLIP_LEFT_RIGHT), (w - w // 2, 0))
+    return out
+
+
+def logo_alpha(src, dst):
+    """Buang latar putih yang tersambung ke tepi gambar, haluskan tepi, potong ruang kosong."""
+    a = np.array(Image.open(src).convert("RGB")).astype(float)
+    mn = a.min(-1)
+    sat = a.max(-1) - mn
+    white = (mn > 225) & (sat < 26)
+    lab, _ = ndimage.label(white)
+    edge = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
+    bg = np.isin(lab, edge[edge > 0])
+    # pita tepi 2px: alpha dari seberapa putih pikselnya
+    band = ndimage.binary_dilation(bg, iterations=2) & ~bg
+    alpha = np.where(bg, 0.0, 255.0)
+    soft = np.clip((255 - mn) / (255 - 170), 0, 1) * 255
+    alpha[band] = soft[band]
+    rgba = np.dstack([a, alpha]).astype("uint8")
+    im = Image.fromarray(rgba, "RGBA")
+    im = im.crop(im.getbbox())
+    im.save(dst)
+
+
 def save(im, name):
     im = im.resize((max(1, round(im.width * SCALE)), max(1, round(im.height * SCALE))), Image.LANCZOS)
     im.save(OUT / f"{name}.webp", "WEBP", quality=QUALITY, method=6)
@@ -71,15 +103,32 @@ def main():
     force = "--force" in sys.argv
     OUT.mkdir(parents=True, exist_ok=True)
     n = 0
+    raw = ROOT / "assets" / "raw" / "ui"
+    fresh = lambda src, dst: force or not dst.exists() or dst.stat().st_mtime < src.stat().st_mtime
+    if (raw / "logo.png").exists() and fresh(raw / "logo.png", SRC / "logo.png"):
+        logo_alpha(raw / "logo.png", SRC / "logo.png"); print("logo -> assets/ui/logo.png")
+    for src in sorted(raw.glob("bg-*.png")):
+        dst = OUT / (src.stem + ".webp")
+        if fresh(src, dst):
+            im = Image.open(src).convert("RGB")
+            if im.width > 1080:
+                im = im.resize((1080, round(im.height * 1080 / im.width)), Image.LANCZOS)
+            im.save(dst, "WEBP", quality=75, method=6); n += 1
     for src in sorted(SRC.glob("*.png")):
         name = src.stem
         dst = OUT / f"{name}.webp"
         if not force and dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
             continue
         im = Image.open(src).convert("RGBA")
+        if name == "logo":
+            im.thumbnail((720, 720), Image.LANCZOS)
+            im.save(dst, "WEBP", quality=QUALITY, method=6); n += 1
+            continue
         save(im, name); n += 1
         if name.startswith("ikon-") and name[5:] in GLYPHS:
             save(glyph(im), "glyph-" + name[5:])
+        if name == "panel-besar":
+            save(panel_plain(im), "panel-besar-polos")
         if name == "bar-progres":
             save(bar_empty(im), "bar-progres-kosong")
     print(f"aset UI: {n} diproses -> {OUT.relative_to(ROOT)}")

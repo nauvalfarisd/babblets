@@ -61,8 +61,24 @@ const Store = {
     return this.data.langs[code];
   },
 
-  // Mode tes (prototipe): gacha gratis tanpa batas. Default nyala.
-  testMode() { return this.data.testMode !== false; },
+  // Mode tes (prototipe): gacha gratis tanpa batas. Default MATI, hanya dinyalakan dari menu debug.
+  testMode() { return this.data.testMode === true; },
+
+  // Streak harian: naik sekali per hari saat menyelesaikan stage/dungeon
+  bumpStreak() {
+    const L = this.L(), t = todayStr();
+    const s = L.streak || { last: '', n: 0 };
+    if (s.last === t) return;
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const ys = todayStr(y);
+    L.streak = { last: t, n: s.last === ys ? s.n + 1 : 1 };
+  },
+  streak() {
+    const s = this.L().streak;
+    if (!s) return 0;
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    return s.last === todayStr() || s.last === todayStr(y) ? s.n : 0;
+  },
 
   addCur(key, n) {
     const L = this.L();

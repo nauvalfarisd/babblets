@@ -7,8 +7,9 @@ Screens.collection = {
     const sorted = chars.slice().sort((a, b) => order[a.rarity] - order[b.rarity] || a.id.localeCompare(b.id));
     const cards = sorted.map(c => {
       const own = L.owned[c.id];
+      const img = charImg(c, own ? charSkin(c, {}) : null);
       return `<button class="ccard r-${c.rarity} ${own ? '' : 'missing'}" data-id="${c.id}">
-        ${charIcon(c, { silhouette: !own })}
+        <span class="cc-win">${img ? `<img src="${img}" alt="" draggable="false">` : charIcon(c, { silhouette: !own })}</span>
         <b>${own ? esc(c.name) : '???'}</b>
         ${own > 1 ? `<i class="dup">x${own}</i>` : ''}
       </button>`;
@@ -17,7 +18,7 @@ Screens.collection = {
       <h2 class="page-title">Koleksi</h2>
       <div class="coll-head">
         <div class="progress"><div class="bar"><div style="width:${have / chars.length * 100}%"></div></div><b>${have}/${chars.length}</b></div>
-        <span class="pill">${curIcon('shard', 18)}<b>${fmt(L.shards)}</b></span>
+        <span class="ban-bal">${curIcon('shard', 18)}<b>${fmt(L.shards)}</b></span>
       </div>
       <div class="cgrid">${cards}</div>
     </div>`;

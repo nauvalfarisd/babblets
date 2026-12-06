@@ -44,27 +44,30 @@ const Gacha = {
 Screens.gacha = {
   html() {
     const L = Store.L(), meta = Content.meta();
-    const banners = meta.banners.map(b => {
+    const banners = meta.banners.map((b, bi) => {
       const chars = Content.chars().filter(c => c.banner === b.id);
       const locked = !chars.length;
       const have = chars.filter(c => L.owned[c.id]).length;
       const rates = Object.entries(b.rates).map(([r, p]) => `<span class="rate r-${r}">${rarityLabel(r)} ${Math.round(p * 100)}%</span>`).join('');
-      const feat = chars.filter(c => c.rarity !== 'common').slice(0, 3);
+      // Pratinjau: 3 karakter dari pool (rarity tertinggi dulu)
+      const order = { legendary: 0, rare: 1, common: 2 };
+      const feat = chars.slice().sort((x, y) => order[x.rarity] - order[y.rarity]).slice(0, 3);
       const bal = L.cur[b.currency] || 0;
-      return `<div class="banner ${locked ? 'locked' : ''}" style="--b1:${b.theme[0]};--b2:${b.theme[1]}">
-        <div class="banner-head"><b>${esc(b.name)}</b><span class="pill">${curIcon(b.currency, 18)}<b>${fmt(bal)}</b></span></div>
-        <div class="banner-feat">${locked ? `<div class="locked-msg">${Icon.lock(34)}<span>${esc(b.lockedText || 'Segera')}</span></div>` : feat.map(c => `<div class="feat-char">${charIcon(c, { silhouette: !L.owned[c.id], skin: null })}</div>`).join('')}</div>
+      const free = Store.testMode();
+      return `<div class="banner ${bi ? 'banner-b' : 'banner-a'} ${locked ? 'locked' : ''}">
+        <div class="banner-head"><b>${esc(b.name)}</b><span class="ban-bal">${curIcon(b.currency, 18)}<b>${free ? '∞' : fmt(bal)}</b></span></div>
+        <div class="banner-feat">${locked ? `<div class="locked-msg"><i class="lock-ic"></i><span>${esc(b.lockedText || 'Segera')}</span></div>` : feat.map(c => `<div class="feat-char r-${c.rarity}">${charIcon(c, { skin: null })}<small>${rarityLabel(c.rarity)}</small></div>`).join('')}</div>
         <div class="rates">${rates}${b.pity ? `<span class="rate">${rarityLabel(b.pity.rarity)} dijamin ≤ tarikan ke-${b.pity.at}</span>` : ''}</div>
         ${locked ? '' : `<div class="banner-info">Koleksi ${have}/${chars.length} · karakter baru dijamin selama rarity belum lengkap</div>
-        <div class="row">
-          <button class="btn pull" data-b="${b.id}" data-n="1" ${bal < b.cost && !Store.testMode() ? 'disabled' : ''}>Tarik 1x<small>${curIcon(b.currency, 16)} ${b.cost}</small></button>
-          <button class="btn pull primary" data-b="${b.id}" data-n="10" ${bal < b.cost * 10 && !Store.testMode() ? 'disabled' : ''}>Tarik 10x<small>${curIcon(b.currency, 16)} ${b.cost * 10}</small></button>
+        <div class="pull-row">
+          <button class="pull pull-1" data-b="${b.id}" data-n="1" ${bal < b.cost && !free ? 'disabled' : ''}><b>Tarik 1x</b><small>${curIcon(b.currency, 15)} ${b.cost}</small></button>
+          <button class="pull pull-10" data-b="${b.id}" data-n="10" ${bal < b.cost * 10 && !free ? 'disabled' : ''}><b>Tarik 10x</b><small>${curIcon(b.currency, 15)} ${b.cost * 10}</small></button>
         </div>`}
       </div>`;
     }).join('');
-    const test = Store.testMode() ? `<div class="test-note">Mode tes: tarikan gratis tanpa batas. Matikan di Menu.</div>` : '';
+    const test = Store.testMode() ? `<div class="test-note">Mode tes: tarikan gratis. Matikan di menu debug.</div>` : '';
     return `<div class="page"><h2 class="page-title">Gacha</h2>${test}${banners}
-      <p class="muted center">Kartu duplikat jadi ${curIcon('shard', 16)} ${esc(meta.shard.name)}. Pakai di halaman Koleksi.</p></div>`;
+      <p class="on-bg center">Kartu duplikat jadi ${curIcon('shard', 16)} ${esc(meta.shard.name)}. Pakai di halaman Koleksi.</p></div>`;
   },
   mount(el) {
     $$('.pull', el).forEach(b => {
@@ -85,16 +88,17 @@ Screens.reveal = {
     const one = res.length === 1;
     const cards = res.map((r, i) => `<div class="rslot ${r.isNew ? 'is-new' : ''}" data-i="${i}">
       ${Card.html(r.c, { flipped: true })}
-      <small class="rtag">${r.isNew ? '<i class="new">BARU</i>' : `+${r.shards} ${esc(curName('shard'))}`}</small></div>`).join('');
+      <small class="rtag">${one ? '' : `<b>${esc(r.c.name)}</b>`}${r.isNew ? '<i class="new">BARU</i>' : `<span>+${r.shards} ${esc(curName('shard'))}</span>`}</small></div>`).join('');
     return `<div class="reveal ${one ? 'single' : 'multi'}">
-      <h2>Ketuk kartu untuk membuka</h2>
+      <h2 id="rv-title">Ketuk kartu untuk membuka</h2>
       <div class="rgrid">${cards}</div>
-      <div class="col"><button class="btn ghost" id="rv-all">Buka semua</button>
+      <div class="col">${one ? '' : '<button class="btn ghost" id="rv-all">Buka semua</button>'}
       <button class="btn primary" id="rv-done" hidden>Lanjut</button></div>
     </div>`;
   },
   mount(el, { res }) {
     let opened = 0;
+    const title = $('#rv-title', el);
     const open = slot => {
       if (slot.classList.contains('open')) return;
       const r = res[+slot.dataset.i];
@@ -102,17 +106,20 @@ Screens.reveal = {
       $('.bb-card', slot).classList.remove('flipped');
       Sfx.reveal(r.c.rarity);
       opened++;
-      if (opened === res.length) { $('#rv-all', el).hidden = true; $('#rv-done', el).hidden = false; }
+      if (res.length === 1) title.innerHTML = `${esc(r.c.name)} <small class="rv-rar r-${r.c.rarity}">${rarityLabel(r.c.rarity)}</small>`;
+      else title.textContent = opened === res.length ? 'Hasil tarikan' : `Terbuka ${opened}/${res.length}`;
+      if (opened === res.length) { const all = $('#rv-all', el); if (all) all.hidden = true; $('#rv-done', el).hidden = false; }
     };
     Card.bind(el, {
       onClick: card => {
         const s = card.closest('.rslot');
+        // Kartu yang sudah terbuka tetap terbuka. Multi: ketuk lagi untuk lihat detail.
         if (!s.classList.contains('open')) open(s);
         else if (res.length > 1) UI.go('detail', { id: res[+s.dataset.i].c.id, from: 'collection' });
-        else card.classList.toggle('flipped');
       }
     });
-    $('#rv-all', el).onclick = () => { $$('.rslot', el).forEach((s, i) => setTimeout(() => open(s), i * 120)); };
+    const all = $('#rv-all', el);
+    if (all) all.onclick = () => { $$('.rslot', el).forEach((s, i) => setTimeout(() => open(s), i * 120)); };
     $('#rv-done', el).onclick = () => { Sfx.click(); UI.go('gacha'); };
   }
 };

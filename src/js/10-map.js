@@ -42,16 +42,26 @@ Screens.map = {
     const L = Store.L();
     const info = mapInfo(ch);
     const owned = Content.chars().filter(c => L.owned[c.id]);
+    const pos = stages.map((s, i) => info.nodes[i] || [50, 90 - i * 12]);
+    // Sisi label: berlawanan dengan arah jalur (tetangga), supaya tidak menutupi jalan dan node lain
+    const side = i => {
+      const [x] = pos[i];
+      if (x < 24) return 'r';
+      if (x > 76) return 'l';
+      const nb = [pos[i - 1], pos[i + 1]].filter(Boolean);
+      const dx = nb.reduce((a, n) => a + (n[0] - x), 0);
+      return dx > 0 ? 'l' : 'r';
+    };
     const nodes = stages.map((s, i) => {
-      const [x, y] = info.nodes[i] || [50, 90 - i * 12];
+      const [x, y] = pos[i];
       const cleared = Content.isCleared(s.id), open = Content.isUnlocked(s.id);
       const state = cleared ? 'cleared' : open ? 'open' : 'locked';
       const isNext = next && next.id === s.id;
       const inner = state === 'open' && !s.boss ? `<b>${s.num}</b>` : cleared && s.boss ? '<i class="boss-ok"></i>' : '';
       return `<button class="node ${state} ${s.boss ? 'boss' : ''} ${isNext ? 'next' : ''}" data-stage="${s.id}" data-i="${i}" style="left:${x}%;top:${y}%">
         <span class="node-dot">${inner}</span>
-        <span class="node-label"><span>${esc(s.boss ? 'Boss' : s.title)}</span></span>
-        ${isNext ? `<span class="hero">${L.avatar ? charIcon(Content.char(L.avatar)) : heroSVG()}</span>` : ''}
+        <span class="node-label ${side(i)}"><span>${esc(s.boss ? 'Boss' : s.title)}</span></span>
+        ${isNext ? `<span class="hero">${playerIcon()}</span>` : ''}
       </button>`;
     }).join('');
     const col = arr => arr.map(c => `<button class="side-char" data-char="${c.id}"><span class="sc-slot">${charIcon(c)}</span><span class="sc-name"><span>${esc(c.name)}</span></span></button>`).join('');

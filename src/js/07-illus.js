@@ -5,7 +5,6 @@ const Illus = (() => {
   const W = 320, H = 180, GY = 156;          // lebar, tinggi, garis tanah
   const O = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
   const O3 = `stroke="${INK}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
-  const SKIN = '#ffd9b0';
 
   function parse(spec) {
     if (!spec) return null;
@@ -44,7 +43,7 @@ const Illus = (() => {
   }
 
   // ---------- Komponen (digambar dengan titik (0,0) = tengah bawah) ----------
-  function face(mood, cy) {
+  function face(mood, cy, noMouth) {
     const e = mood === 'sleepy' ? `<path d="M-9 ${cy}h6M3 ${cy}h6" ${O3}/>`
       : mood === 'surprised' ? `<circle cx="-6" cy="${cy}" r="3.6" fill="${INK}"/><circle cx="6" cy="${cy}" r="3.6" fill="${INK}"/>`
       : mood === 'happy' ? `<path d="M-9 ${cy + 1}q3-5 6 0M3 ${cy + 1}q3-5 6 0" fill="none" ${O3}/>`
@@ -54,11 +53,11 @@ const Illus = (() => {
       : mood === 'neutral' || mood === 'sleepy' ? `<path d="M-4 ${cy + 9}h8" ${O3}/>`
       : `<path d="M-6 ${cy + 7}q6 7 12 0" fill="#fff" ${O3}/>`;
     const brows = mood === 'sad' ? `<path d="M-10 ${cy - 7}l6 2M10 ${cy - 7}l-6 2" ${O3}/>` : '';
-    return e + m + brows + `<ellipse cx="-11" cy="${cy + 6}" rx="3.5" ry="2" fill="#ff8fab" opacity=".7"/><ellipse cx="11" cy="${cy + 6}" rx="3.5" ry="2" fill="#ff8fab" opacity=".7"/>`;
+    return e + (noMouth ? '' : m) + brows + `<ellipse cx="-11" cy="${cy + 6}" rx="3.5" ry="2" fill="#ff8fab" opacity=".7"/><ellipse cx="11" cy="${cy + 6}" rx="3.5" ry="2" fill="#ff8fab" opacity=".7"/>`;
   }
 
-  function arm(x1, y1, x2, y2, color) {
-    return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${color}" stroke-width="7" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="5.5" fill="${SKIN}" ${O3}/>`;
+  function arm(x1, y1, x2, y2, color, paw) {
+    return `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M${x1} ${y1} L${x2} ${y2}" stroke="${color}" stroke-width="7" stroke-linecap="round"/><circle cx="${x2}" cy="${y2}" r="5.5" fill="${paw || color}" ${O3}/>`;
   }
 
   const POSES = {
@@ -73,26 +72,51 @@ const Illus = (() => {
     shrug: [[-34, -82], [34, -82]]
   };
 
+  // Aturan GDD: figur di ilustrasi selalu hewan lucu, tidak pernah manusia.
+  // "person" di materi digambar sebagai hewan. Pilih dengan animal=bear|fox|cat|chicken|owl,
+  // kalau tidak ada dipilih dari warna baju (supaya dua tokoh dalam satu soal berbeda).
+  const ANIMALS = {
+    bear: { fur: '#b07a4a', belly: '#ecc99c', ears: 'round', snout: true },
+    fox: { fur: '#f08a3c', belly: '#fff4e6', ears: 'point', snout: true, earIn: '#fff4e6' },
+    cat: { fur: '#9aa0b5', belly: '#f1f2f8', ears: 'point', snout: true, whisk: true, earIn: '#ffb3c6' },
+    chicken: { fur: '#fffaf0', belly: '#fffaf0', ears: 'comb', beak: true, feet: '#f5a524' },
+    owl: { fur: '#a0724a', belly: '#f3dcb8', ears: 'tuft', beak: true, rings: true, feet: '#f5a524' }
+  };
+  const BY_SHIRT = { '#e2547a': 'fox', '#3bb273': 'chicken', '#f2a65a': 'cat', '#8e7dff': 'owl', '#5a5f7a': 'owl' };
+
+  function ears(a, shirt) {
+    const f = a.fur;
+    if (a.ears === 'round') return `<circle cx="-15" cy="-114" r="8" fill="${f}" ${O3}/><circle cx="15" cy="-114" r="8" fill="${f}" ${O3}/><circle cx="-15" cy="-114" r="3.5" fill="${a.belly}"/><circle cx="15" cy="-114" r="3.5" fill="${a.belly}"/>`;
+    if (a.ears === 'point') return `<path d="M-19 -104 L-16 -126 L-4 -116Z M19 -104 L16 -126 L4 -116Z" fill="${f}" ${O3}/><path d="M-15 -108 L-14 -120 L-8 -114Z M15 -108 L14 -120 L8 -114Z" fill="${a.earIn}"/>`;
+    if (a.ears === 'comb') return `<path d="M-8 -116 q-2 -12 6 -10 q2 -10 8 -2 q8 -4 6 8z" fill="#ef4b4b" ${O3}/>`;
+    return `<path d="M-18 -108 L-20 -124 L-8 -116Z M18 -108 L20 -124 L8 -116Z" fill="${f}" ${O3}/>`;
+  }
+
   function person(p) {
     const k = p.kid ? 0.74 : 1;
-    const shirt = p.shirt || '#4a90e2', hair = p.hair || '#5b3a1e', pants = p.pants || '#3d4a7a';
+    const shirt = p.shirt || '#4a90e2';
+    const kind = ANIMALS[p.animal] ? p.animal : (BY_SHIRT[String(shirt).toLowerCase()] || 'bear');
+    const an = ANIMALS[kind], fur = an.fur;
     const [la, ra] = POSES[p.pose] || POSES.stand;
-    const hs = p.hs || 'short';
-    const hairBack = hs === 'long' ? `<path d="M-20 -100 Q-24 -66 -14 -64 L14 -64 Q24 -66 20 -100Z" fill="${hair}" ${O3}/>` : hs === 'bun' ? `<circle cx="0" cy="-122" r="9" fill="${hair}" ${O3}/>` : '';
-    const hairTop = `<path d="M-19 -96 Q-20 -118 0 -118 Q20 -118 19 -96 Q12 -106 0 -104 Q-10 -106 -19 -96Z" fill="${hair}" ${O3}/>`;
+    const feet = an.feet || shade(fur, -0.15);
+    const bow = p.hs === 'long' || p.hs === 'bun' ? `<g transform="translate(14 -116) rotate(20)"><path d="M0 0 l-9 -6 v12z M0 0 l9 -6 v12z" fill="${shirt}" ${O3}/><circle r="3" fill="${shirt}" ${O3}/></g>` : '';
     const body = `
-      <rect x="-13" y="-40" width="11" height="38" rx="4" fill="${pants}" ${O3}/><rect x="2" y="-40" width="11" height="38" rx="4" fill="${pants}" ${O3}/>
-      <path d="M-16 -2h14v4h-16z M2 -2h14l2 4h-16z" fill="${INK}"/>
-      <path d="M-18 -36 L-18 -70 Q-18 -80 -8 -80 L8 -80 Q18 -80 18 -70 L18 -36Z" fill="${shirt}" ${O}/>
-      <path d="M6 -78 Q16 -78 16 -70 L16 -38 L6 -38Z" fill="${shade(shirt, -0.18)}"/>
-      ${p.tie ? `<path d="M0 -79 l-4 6 4 22 4-22z" fill="#e53935" ${O3}/>` : ''}
-      ${p.tag ? `<rect x="-14" y="-66" width="20" height="11" rx="2" fill="#fff" ${O3}/><text x="-4" y="-57.5" font-size="7" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" fill="${INK}">${esc(p.tag)}</text>` : ''}`;
-    const head = `${hairBack}<circle cx="0" cy="-98" r="19" fill="${SKIN}" ${O}/><path d="M8 -112 A19 19 0 0 1 8 -84 A22 22 0 0 0 8 -112Z" fill="${shade(SKIN, -0.12)}"/>${hairTop}${face(p.mood || 'happy', -97)}`;
-    const arms = arm(-14, -74, la[0], la[1], shirt) + arm(14, -74, ra[0], ra[1], shirt);
-    const zzz = p.mood === 'sleepy' ? `<text x="22" y="-118" font-size="14" font-family="Fredoka, sans-serif" font-weight="700" fill="${INK}">z</text>` : '';
-    const bubble = p.bubble ? bubbleSVG((p.flip ? -36 : 36) * k, -128 * k, p.bubble, !!p.flip) : '';
+      <ellipse cx="-9" cy="-3" rx="10" ry="6" fill="${feet}" ${O3}/><ellipse cx="9" cy="-3" rx="10" ry="6" fill="${feet}" ${O3}/>
+      <ellipse cx="0" cy="-42" rx="23" ry="36" fill="${fur}" ${O}/>
+      <ellipse cx="0" cy="-36" rx="14" ry="24" fill="${an.belly}"/>
+      <path d="M-19 -74 Q0 -64 19 -74 L17 -66 Q0 -57 -17 -66Z" fill="${shirt}" ${O3}/>
+      ${p.tie ? `<path d="M0 -64 l-4 5 4 18 4-18z" fill="#e53935" ${O3}/>` : ''}
+      ${p.tag ? `<rect x="-11" y="-50" width="22" height="11" rx="2" fill="#fff" ${O3}/><text x="0" y="-41.5" font-size="7" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" fill="${INK}">${esc(p.tag)}</text>` : ''}`;
+    const rings = an.rings ? `<circle cx="-7" cy="-99" r="7.5" fill="#fff6e0" ${O3}/><circle cx="7" cy="-99" r="7.5" fill="#fff6e0" ${O3}/>` : '';
+    const snout = an.snout ? `<ellipse cx="0" cy="-89" rx="10" ry="7.5" fill="${an.belly}" ${O3}/><ellipse cx="0" cy="-93" rx="3.5" ry="2.6" fill="${INK}"/>` : '';
+    const beak = an.beak ? `<path d="M-5 -92 L5 -92 L0 -84Z" fill="#f5a524" ${O3}/>` : '';
+    const whisk = an.whisk ? `<path d="M-24 -92h10M-24 -87h10M14 -92h10M14 -87h10" stroke="${INK}" stroke-width="2"/>` : '';
+    const head = `${ears(an, shirt)}<circle cx="0" cy="-98" r="21" fill="${fur}" ${O}/>${rings}${snout}${face(p.mood || 'happy', -99, !an.snout)}${beak}${whisk}${bow}`;
+    const arms = arm(-14, -70, la[0], la[1], fur) + arm(14, -70, ra[0], ra[1], fur);
+    const zzz = p.mood === 'sleepy' ? `<text x="24" y="-120" font-size="14" font-family="Fredoka, sans-serif" font-weight="700" fill="${INK}">z</text>` : '';
+    const bubble = p.bubble ? bubbleSVG((p.flip ? -36 : 36) * k, -132 * k, p.bubble, !!p.flip) : '';
     const inner = `<g transform="scale(${p.flip ? -k : k} ${k})">${body}${arms}${head}${zzz}</g>`;
-    return { w: (p.bubble ? 90 : 64) * k, h: (p.bubble ? 146 : 122) * k, svg: inner + bubble };
+    return { w: (p.bubble ? 90 : 64) * k, h: (p.bubble ? 150 : 128) * k, svg: inner + bubble };
   }
 
   function bubbleSVG(x, y, text, flip) {
@@ -125,7 +149,7 @@ const Illus = (() => {
 
   function bed() {
     return { w: 120, svg: `<rect x="-56" y="-46" width="10" height="46" rx="3" fill="#a0724a" ${O3}/><rect x="-50" y="-30" width="104" height="22" rx="6" fill="#8fd3f4" ${O}/>
-      <circle cx="-30" cy="-40" r="14" fill="${SKIN}" ${O}/><path d="M-44 -44 Q-40 -58 -26 -54 Q-18 -52 -18 -44" fill="#5b3a1e" ${O3}/><path d="M-36 -40h5M-28 -40h5" ${O3}/>
+      <circle cx="-40" cy="-52" r="6" fill="#b07a4a" ${O3}/><circle cx="-20" cy="-52" r="6" fill="#b07a4a" ${O3}/><circle cx="-30" cy="-40" r="14" fill="#b07a4a" ${O}/><ellipse cx="-30" cy="-34" rx="7" ry="5" fill="#ecc99c"/><ellipse cx="-30" cy="-37" rx="2.5" ry="2" fill="${INK}"/><path d="M-37 -43h5M-28 -43h5" ${O3}/>
       <path d="M-16 -36 Q20 -44 54 -34 L54 -12 L-16 -12Z" fill="#ffd76a" ${O}/><path d="M0 -36 l6 22 M24 -38 l6 24" stroke="#f2a65a" stroke-width="3"/>
       <rect x="-58" y="-10" width="116" height="10" rx="3" fill="#a0724a" ${O3}/><text x="-10" y="-62" font-size="15" font-weight="700" font-family="Fredoka, sans-serif" fill="#fff6c2" stroke="${INK}" stroke-width="1">z z</text>` };
   }
@@ -197,12 +221,12 @@ const Illus = (() => {
   }
 
   function handshake(p) {
-    const a = person({ pose: 'handshake', mood: 'happy', shirt: p.a || '#4a90e2', tie: p.tie });
-    const b = person({ pose: 'handshake', mood: 'happy', shirt: p.b || '#e2547a', hs: 'long', flip: true, tie: p.tie });
+    const a = person({ pose: 'handshake', mood: 'happy', shirt: p.a || '#4a90e2', tie: p.tie, animal: 'bear' });
+    const b = person({ pose: 'handshake', mood: 'happy', shirt: p.b || '#e2547a', flip: true, tie: p.tie, animal: 'fox' });
     return { w: 112, h: 122, svg: `<g transform="translate(-28 0)">${a.svg}</g><g transform="translate(28 0)">${b.svg}</g>` };
   }
 
-  const PARTS = { person, clock, house, bed, gift, flag, globe, heart, swatch, sign, bubble: bubbleItem, noun, count, handshake };
+  const PARTS = { person, animal: person, clock, house, bed, gift, flag, globe, heart, swatch, sign, bubble: bubbleItem, noun, count, handshake };
 
   function render(spec) {
     const s = parse(spec);
@@ -219,12 +243,12 @@ const Illus = (() => {
       x += (p.w + gap) * scale;
       return `<g transform="translate(${cx.toFixed(1)} ${base}) scale(${scale.toFixed(3)})">${p.svg}</g>`;
     }).join('');
-    return `<svg viewBox="0 0 ${W} ${H}" class="illus" role="img">${sky(s.sky)}${body}</svg>`;
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" class="illus" role="img">${sky(s.sky)}${body}</svg>`;
   }
 
   // Ilustrasi netral (untuk soal yang tidak boleh membocorkan jawaban)
   function neutral(listen) {
-    return render({ sky: 'none', items: [{ t: 'person', pose: listen ? 'think' : 'point', mood: 'happy', bubble: listen ? '♪' : '?' }] });
+    return render({ sky: 'none', items: [{ t: 'person', animal: 'owl', pose: listen ? 'think' : 'point', mood: 'happy', bubble: listen ? '♪' : '?' }] });
   }
 
   return { render, neutral, parse };

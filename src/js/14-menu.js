@@ -9,14 +9,6 @@ Screens.dungeon = {
     return `<div class="page">
       <h2 class="page-title">${esc(meta.daily.name)}</h2>
       <div class="dungeon-card">
-        <svg viewBox="0 0 200 120" class="dungeon-svg">
-          <rect width="200" height="120" rx="16" fill="#3d3566"/>
-          <circle cx="160" cy="26" r="10" fill="#ffe9a8"/>
-          <path d="M20 120 L20 70 Q20 30 60 30 L140 30 Q180 30 180 70 L180 120Z" fill="#8f7cc8" stroke="${INK}" stroke-width="4"/>
-          <path d="M70 120 L70 78 Q70 56 100 56 Q130 56 130 78 L130 120Z" fill="${INK}"/>
-          <circle cx="86" cy="86" r="4" fill="#ffd76a"/><circle cx="114" cy="86" r="4" fill="#ffd76a"/>
-          <path d="M40 60 h14 M146 60 h14" stroke="#ffd76a" stroke-width="6" stroke-linecap="round"/>
-        </svg>
         <p>Soal acak dari materi yang sudah kamu pelajari. Kata yang sering salah akan lebih sering muncul (spaced repetition).</p>
         <div class="facts"><span>Item dipelajari: ${learned}</span><span>Jatuh tempo: ${learned ? Content.dueCount() : 0}</span></div>
         <div class="bonus">${curIcon(ck, 30)}<b>${claimed ? 'Hadiah hari ini sudah diambil' : `+${meta.rewards.daily} ${esc(curName(ck))}`}</b><small>${claimed ? 'Tetap bisa latihan' : 'maks. 1x/hari'}</small></div>
@@ -33,12 +25,7 @@ Screens.menu = {
   html() {
     const lang = Content.languages().find(l => l.code === Store.data.lang);
     return `<div class="page">
-      <h2 class="page-title">Menu</h2>
-      <div class="card test-card">
-        <label class="lbl">Mode tes (prototipe)</label>
-        <div class="row"><span>Gacha gratis tanpa batas</span><button class="btn ghost sm" id="m-test">${Store.testMode() ? 'Nyala' : 'Mati'}</button></div>
-        <div class="row"><button class="btn ghost sm" id="m-resetcoll">Kosongkan koleksi</button><button class="btn ghost sm" id="m-debug">Menu debug</button></div>
-      </div>
+      <div class="page-head"><button class="ui-btn ui-back" id="m-back" aria-label="Kembali"></button><div><b>Pengaturan</b></div></div>
       <div class="card">
         <label class="lbl">Nama pemain</label>
         <div class="row"><input id="m-name" maxlength="16" value="${esc(Store.data.name)}"><button class="btn primary sm" id="m-save">Simpan</button></div>
@@ -54,11 +41,13 @@ Screens.menu = {
       </div>
       <div class="card">
         <label class="lbl">Suara</label>
-        <div class="row"><span>Efek suara</span><button class="btn ghost sm" id="m-sound">${Store.data.sound !== false ? 'Nyala' : 'Mati'}</button></div>
-        <div class="row"><span>Autoplay pelafalan</span><button class="btn ghost sm" id="m-auto">${Store.data.autoplay !== false ? 'Nyala' : 'Mati'}</button></div>
+        <div class="row"><span>Efek suara</span><button class="ui-switch ${Store.data.sound !== false ? 'on' : ''}" id="m-sound" aria-label="Efek suara"></button></div>
+        <div class="row"><span>Autoplay pelafalan</span><button class="ui-switch ${Store.data.autoplay !== false ? 'on' : ''}" id="m-auto" aria-label="Autoplay"></button></div>
         <div class="row"><span>Pelafalan</span><span class="muted">${Speech.available ? 'Didukung' : 'Tidak didukung'}</span></div>
       </div>
-      <p class="muted center" id="m-ver">${GAME_NAME} · prototipe v0.3</p>
+      <div class="card"><label class="lbl">Prototipe</label>
+        <div class="row"><span class="muted">Mode tes, tambah mata uang, buka stage</span><button class="btn ghost sm" id="m-debug">Menu debug</button></div></div>
+      <p class="on-bg center" id="m-ver">${GAME_NAME} · prototipe ${VERSION}</p>
     </div>`;
   },
   mount(el) {
@@ -69,14 +58,8 @@ Screens.menu = {
     };
     $('#m-lang', el).onclick = () => { Sfx.click(); UI.go('lang'); };
     $('#m-auto', el).onclick = () => { Store.data.autoplay = Store.data.autoplay === false; Store.save(); Sfx.click(); UI.refresh(); };
-    $('#m-test', el).onclick = () => { Store.data.testMode = !Store.testMode(); Store.save(); Sfx.click(); UI.refresh(); };
     $('#m-debug', el).onclick = () => { Sfx.click(); Debug.open(); };
-    const rc = $('#m-resetcoll', el);
-    rc.onclick = () => {
-      if (!rc.dataset.sure) { rc.dataset.sure = '1'; rc.textContent = 'Ketuk lagi untuk yakin'; return; }
-      const L = Store.L(); L.owned = {}; L.shards = 0; L.pity = {}; L.avatar = null; L.equipped = {}; L.skins = {};
-      Store.save(); UI.toast('Koleksi dikosongkan'); UI.refresh();
-    };
+    $('#m-back', el).onclick = () => { Sfx.click(); UI.go(UI.back || 'map'); };
     $('#m-sound', el).onclick = () => { Store.data.sound = Store.data.sound === false; Store.save(); Sfx.click(); UI.refresh(); };
     $('#m-export', el).onclick = () => {
       const code = Store.exportCode();
@@ -113,7 +96,7 @@ Screens.lang = {
       ${flagSVG(l.flag, 48)}<div><b>${esc(l.name)}</b><small>${esc(l.native)}</small></div>
       <span>${l.active && Content.packOf(l.code) ? (Store.data.langs[l.code] ? 'Lanjut' : 'Mulai') : 'Segera'}</span></button>`).join('');
     return `<div class="page lang-page">
-      <div class="logo"><b>${GAME_NAME}</b><span>belajar bahasa, koleksi makhluk lucu</span></div>
+      <div class="logo-img" role="img" aria-label="${GAME_NAME}"></div>
       <h2 class="page-title center">Mau belajar bahasa apa?</h2>
       <div class="lang-list">${cards}</div>
       <p class="muted center">Progres, koleksi, dan mata uang disimpan terpisah untuk tiap bahasa.</p>
@@ -136,7 +119,9 @@ const Debug = {
   open() {
     const keys = Object.keys(Content.meta().currencies);
     UI.sheet(`<div class="sheet-title">Debug</div>
+      <div class="row"><span>Mode tes (gacha gratis)</span><button class="ui-switch ${Store.testMode() ? 'on' : ''}" id="db-test" aria-label="Mode tes"></button></div>
       <div class="dbg">
+        <button class="btn ghost sm" id="db-resetcoll">Kosongkan koleksi</button>
         ${keys.map(k => `<button class="btn ghost sm" data-add="${k}">+1000 ${esc(curName(k))}</button>`).join('')}
         <button class="btn ghost sm" id="db-shard">+200 ${esc(curName('shard'))}</button>
         <button class="btn ghost sm" id="db-unlock">Buka semua stage</button>
@@ -153,6 +138,8 @@ const Debug = {
         const L = Store.L();
         const done = msg => { Store.save(); UI.toast(msg); close(); UI.refresh(); };
         $$('[data-add]', s).forEach(b => { b.onclick = () => { L.cur[b.dataset.add] = (L.cur[b.dataset.add] || 0) + 1000; done('Ditambah'); }; });
+        $('#db-test', s).onclick = () => { Store.data.testMode = !Store.testMode(); done(Store.testMode() ? 'Mode tes nyala' : 'Mode tes mati'); };
+        $('#db-resetcoll', s).onclick = () => { L.owned = {}; L.shards = 0; L.pity = {}; L.avatar = null; L.equipped = {}; L.skins = {}; L.favs = []; done('Koleksi dikosongkan'); };
         $('#db-shard', s).onclick = () => { L.shards += 200; done('Ditambah'); };
         $('#db-unlock', s).onclick = () => { Content.flat().forEach(st => { if (!L.stages[st.id]) L.stages[st.id] = { clears: 1, best: 100 }; }); done('Semua stage terbuka'); };
         $('#db-daily', s).onclick = () => { L.dailyLast = ''; done('Hadiah harian bisa diambil lagi'); };
@@ -165,5 +152,84 @@ const Debug = {
         twice($('#db-reset', s), () => { Store.resetLang(Store.data.lang); close(); boot(); });
         twice($('#db-wipe', s), () => { Store.resetAll(); close(); boot(); });
       });
+  }
+};
+
+// Profil: bingkai avatar, 3 kartu favorit, statistik
+Screens.profile = {
+  html() {
+    const L = Store.L(), chars = Content.chars();
+    const next = Content.nextStage();
+    const lvl = next ? next.level : Content.flat()[Content.flat().length - 1].level;
+    const favs = (L.favs || []).filter(id => L.owned[id]);
+    const slots = [0, 1, 2].map(i => {
+      const c = favs[i] ? Content.char(favs[i]) : null;
+      return `<button class="sc-card ${c ? 'r-' + c.rarity : 'empty'}" data-slot="${i}">${c ? `<span class="sc-img">${charIcon(c)}</span><small>${esc(c.name)}</small>` : '<b>+</b>'}</button>`;
+    }).join('');
+    const stages = Content.flat(), cleared = stages.filter(s => Content.isCleared(s.id)).length;
+    const have = chars.filter(c => L.owned[c.id]).length;
+    const stat = (cls, n, label) => `<div class="stat"><i class="stat-ic ${cls}"></i><b>${n}</b><small>${label}</small></div>`;
+    return `<div class="page profile">
+      <h2 class="page-title">Profil</h2>
+      <div class="card prof-head">
+        <div class="prof-frame">${playerIcon()}</div>
+        <div class="prof-name"><b>${esc(Store.data.name)}</b><small>${esc(Content.level(lvl).name || 'Level ' + lvl)}</small></div>
+      </div>
+      <div class="card">
+        <label class="lbl">Kartu favorit</label>
+        <div class="showcase">${slots}</div>
+        <p class="muted center">${have ? 'Ketuk slot untuk memilih kartu.' : 'Dapatkan kartu dari gacha dulu.'}</p>
+      </div>
+      <div class="stats">
+        ${stat('st-cards', `${have}/${chars.length}`, 'Kartu terkumpul')}
+        ${stat('st-stage', `${cleared}/${stages.length}`, 'Stage selesai')}
+        ${stat('st-streak', Store.streak(), 'Hari streak')}
+      </div>
+    </div>`;
+  },
+  mount(el) {
+    const L = Store.L();
+    $$('.sc-card', el).forEach(b => {
+      b.onclick = () => {
+        Sfx.click();
+        const owned = Content.chars().filter(c => L.owned[c.id]);
+        if (!owned.length) { UI.toast('Belum punya kartu'); return; }
+        const i = +b.dataset.slot;
+        UI.sheet(`<div class="sheet-title">Pilih kartu favorit</div>
+          <div class="fav-grid">${owned.map(c => `<button class="fav-pick" data-id="${c.id}">${charIcon(c)}<small>${esc(c.name)}</small></button>`).join('')}</div>
+          <div class="row"><button class="btn ghost" id="fav-clear">Kosongkan slot</button><button class="btn ghost" data-close>Tutup</button></div>`,
+          (s, close) => {
+            const favs = (L.favs || []).slice(0, 3);
+            $$('.fav-pick', s).forEach(p => {
+              p.onclick = () => {
+                const id = p.dataset.id, j = favs.indexOf(id);
+                if (j >= 0) favs[j] = favs[i];
+                favs[i] = id;
+                L.favs = favs; Store.save(); Sfx.click(); close(); UI.refresh();
+              };
+            });
+            $('#fav-clear', s).onclick = () => { favs[i] = null; L.favs = favs; Store.save(); close(); UI.refresh(); };
+          });
+      };
+    });
+  }
+};
+
+// Layar pembuka
+Screens.splash = {
+  chrome: 'none',
+  html() {
+    return `<div class="splash">
+      <div class="logo-img splash-logo" role="img" aria-label="${GAME_NAME}"></div>
+      <button class="cta" id="sp-go">Mulai</button>
+      <small class="splash-ver">${VERSION}</small>
+    </div>`;
+  },
+  mount(el) {
+    $('#sp-go', el).onclick = () => {
+      Sfx.unlock(); Sfx.click();
+      const lang = Store.data.lang;
+      UI.go(!lang || !Content.packOf(lang) ? 'lang' : 'map');
+    };
   }
 };

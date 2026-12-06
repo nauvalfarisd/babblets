@@ -1,7 +1,8 @@
 // Kartu karakter Babblets — meniru docs/kartu-referensi.html (struktur & CSS).
 // Kartu digambar pada lebar 340px lalu diskalakan agar pas dengan wadahnya.
 // Tanpa ikon speaker: ketuk nama, kata, atau kalimat untuk mendengar.
-const GAME_NAME = 'Babblets';
+const GAME_NAME = 'Babblets'
+const VERSION = 'v0.5';
 
 const Card = (() => {
   const BASE_W = 340;
