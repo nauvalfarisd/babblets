@@ -86,7 +86,7 @@ if (chromium && existsSync(join(ROOT, 'index.html'))) {
   await page.waitForSelector('.banner');
   await shot('07-gacha');
   await page.click('.pull[data-n="1"]');
-  await page.click('#rv-all');
+  await page.click('.rslot .bb-card');
   await page.waitForTimeout(800);
   await shot('08-reveal');
   await page.click('#rv-done');
