@@ -53,10 +53,35 @@ Bahasa lain nanti punya daftar materinya sendiri dengan struktur level yang sama
 - Save di localStorage, plus fitur export/import kode save.
 - Menu debug tersembunyi untuk menambah mata uang dan reset progres.
 
+## Ilustrasi kartu (revisi v0.2)
+- Semua rarity punya latar lingkungan sendiri. Latar TIDAK dihapus.
+- Common dan rare: gambar 4:3, tampil di jendela gambar pada bingkai kartu.
+- Legendary: gambar 2:3, full art (nama di atas gambar).
+- Ikon kecil (koleksi, avatar, sisi peta) diambil dari crop gambar penuh. Titik crop per karakter di `characters.json` → `"icon": {"x": 50, "y": 52, "s": 55}` (persen: pusat x, pusat y, lebar kotak terhadap lebar gambar). Bisa dikoreksi lewat Debug → "Edit crop ikon".
+
 ## Pipeline aset
-- Gambar karakter dibuat di luar (PNG, latar putih polos) dan di-upload ke `assets/raw/<kode-bahasa>/` dengan nama seperti `c01-maiskatze.png`.
-- Script di `tools/`: menghapus latar putih, memotong ruang kosong, mengecilkan ke 512px, mengubah ke WebP kualitas 80, lalu menanamnya ke build.
-- Skin: variasi warna lewat filter atau overlay aksesoris, atau gambar terpisah.
+- Gambar dibuat di luar dan di-upload ke `assets/raw/<kode-bahasa>/`.
+- Aturan nama: huruf kecil semua, ä/ö/ü → ae/oe/ue, ß → ss, tanpa spasi.
+  - Karakter: `c01-teekroete.png` (common), `r08-ampelchamaeleon.png` (rare), `l01-wolpertinger.png` (legendary)
+  - Skin: `c01-teekroete-skin1.png`
+  - Peta: `maps/a1-1.jpg`
+- `tools/process_assets.py`: memotong tengah ke rasio (4:3 → 640×480, 2:3 → 512×768), peta ke lebar 768, WebP kualitas 80, menulis `dims.json`. `tools/build.mjs` menanamnya ke `index.html`.
+- Skin: gambar terpisah, atau variasi warna lewat filter (`"filter"` di data skin) bila gambar belum ada.
+
+## Peta
+- Tiap chapter punya gambar pulau (`maps/<id-chapter>.jpg`) sebagai latar. Node stage, label, dan avatar ditempatkan di atasnya dengan koordinat persen di `lessons.json` → `chapter.map.nodes` (urutan: stage 1–5, lalu boss).
+- Debug → "Edit node peta": geser node dengan jari, lalu salin koordinat.
+- Selama gambar belum ada, dipakai peta SVG sementara.
+
+## Layar soal (revisi v0.2)
+- Urutan rapat dari atas ke bawah: ilustrasi → pertanyaan → kata/kalimat → opsi.
+- Tombol speaker di bagian berbahasa target pada pertanyaan dan di setiap opsi berbahasa target. Autoplay pelafalan bisa dimatikan di Menu.
+- Feedback menampilkan jawaban benar, artinya, dan tombol speaker.
+- Ilustrasi: SVG buatan kode (outline tebal, cel shading sederhana) dari library komponen. Tiap kosakata/soal di file materi punya field `"illustration"`.
+  - Format: `"sky=morning; clock h=7; person pose=wave; person pose=wave flip"`
+  - `sky`: morning, day, evening, night, indoor, none
+  - Komponen: `person` (pose=stand|wave|handshake|point-self|point|think|give|receive|shrug, mood=happy|neutral|sad|surprised|sleepy, flip, kid, tie, hs=short|long|bun, shirt=#hex, hair=#hex, tag=teks, bubble=teks), `handshake` (tie), `clock` (h, m), `house`, `bed`, `gift`, `flag` (colors=#a,#b,#c), `globe`, `heart`, `swatch` (color), `count` (n, obj), `noun` (obj=table|chair|dog|apple|cat|lamp|door|flower|book|car|bread|banana|grass|cloud), `sign` (text), `bubble` (text).
+  - Soal yang menampilkan kata target dan meminta arti (atau listening) memakai ilustrasi netral supaya jawaban tidak bocor.
 
 ## Scope prototipe (bahasa Jerman)
 - Peta dengan chapter A1-1:

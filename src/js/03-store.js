@@ -6,7 +6,7 @@ const Store = {
   data: null,
 
   fresh() {
-    return { v: 1, lang: null, name: 'Petualang', sound: true, langs: {} };
+    return { v: 1, lang: null, name: 'Petualang', sound: true, autoplay: true, langs: {} };
   },
 
   load() {
@@ -17,6 +17,27 @@ const Store = {
       this.data = this.fresh();
     }
     if (!this.data.langs) this.data.langs = {};
+    this.migrate();
+  },
+
+  // Ganti id karakter lama (mis. c08 → r08) sesuai "oldIds" di materi
+  migrate() {
+    Object.entries(this.data.langs).forEach(([code, L]) => {
+      const pack = Content.packOf(code);
+      if (!pack) return;
+      pack.characters.characters.forEach(c => (c.oldIds || []).forEach(old => {
+        if (L.owned[old]) { L.owned[c.id] = (L.owned[c.id] || 0) + L.owned[old]; delete L.owned[old]; }
+        if (L.avatar === old) L.avatar = c.id;
+        if (L.equipped[old]) { L.equipped[c.id] = L.equipped[old]; delete L.equipped[old]; }
+      }));
+      pack.characters.skins && Object.keys(L.equipped).forEach(k => {
+        const sk = L.equipped[k];
+        if (sk && !pack.characters.skins.some(s => s.id === sk)) {
+          const alt = pack.characters.skins.find(s => s.char === k);
+          if (alt && L.skins[sk]) { L.skins[alt.id] = true; delete L.skins[sk]; L.equipped[k] = alt.id; } else delete L.equipped[k];
+        }
+      });
+    });
   },
 
   save() {

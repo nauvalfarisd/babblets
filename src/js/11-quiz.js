@@ -50,7 +50,7 @@ const Quiz = {
     if (ok) { st.correct++; Sfx.correct(); } else { Sfx.wrong(); if (st.lives != null) st.lives--; }
     Content.srsUpdate(q.itemId, ok);
     Store.save();
-    if (q.revealSay) say(q.revealSay);
+    if (q.ansSay && autoplayOn()) say(q.ansSay);
     return ok;
   },
 
@@ -87,6 +87,8 @@ const Quiz = {
   }
 };
 
+function autoplayOn() { return Store.data.autoplay !== false; }
+
 Screens.quiz = {
   chrome: 'none',
   html() {
@@ -95,29 +97,34 @@ Screens.quiz = {
     const colors = Content.meta().articleColors || {};
     const hearts = st.lives != null ? `<div class="hearts">${Array.from({ length: st.maxLives }, (_, i) => Icon.heart(i < st.lives, 22)).join('')}</div>`
       : `<div class="q-count">${st.idx + 1}/${st.questions.length}</div>`;
-    let body = '';
-    if (q.listen) body = `<button class="big-speak" data-say="${esc(q.say)}">${Icon.speaker(48)}</button>`;
-    else if (q.swatch) body = `<div class="big-swatch" style="background:${q.swatch}"></div>`;
-    else if (q.big) body = `<div class="big-word">${esc(q.big)} ${q.say ? UI.speakBtn(q.say) : ''}</div>${q.sub ? `<div class="sub">${esc(q.sub)}</div>` : ''}`;
-    if (q.sentence) body += `<div class="sentence">${esc(q.sentence).replace('___', '<span class="blank">___</span>')}</div>`;
-    if (q.say && !q.big && !q.listen) body += `<div class="center">${UI.speakBtn(q.say)}</div>`;
-    const opts = q.options.map((o, i) => `<button class="opt ${o.art ? 'opt-art' : ''}" data-i="${i}" ${o.art ? `style="--ac:${colors[o.art] || '#999'}"` : ''}>
-      ${o.swatch ? `<span class="swatch sm" style="background:${o.swatch}"></span>` : ''}<span>${esc(o.label)}</span></button>`).join('');
+    const illus = q.illus ? Illus.render(q.illus) : Illus.neutral(q.neutral === 'listen');
+    let main = '';
+    if (q.listen) main = `<button class="big-speak" data-say="${esc(q.say)}">${Icon.speaker(40)}</button>`;
+    else if (q.big) main = `<div class="big-word">${esc(q.big)}${q.bigSay ? UI.speakBtn(q.bigSay) : ''}</div>${q.sub ? `<div class="sub">${esc(q.sub)}</div>` : ''}`;
+    if (q.sentence) main += `<div class="sentence">${esc(q.sentence).replace('___', '<span class="blank">___</span>')}${UI.speakBtn(q.say)}</div>`;
+    else if (q.type === 'custom' && q.say) main += `<div class="center">${UI.speakBtn(q.say, 'wide')}</div>`;
+    const opts = q.options.map((o, i) => `<div class="opt-row">
+      <button class="opt ${o.art ? 'opt-art' : ''}" data-i="${i}" ${o.art ? `style="--ac:${colors[o.art] || '#999'}"` : ''}>
+        ${o.swatch ? `<span class="swatch sm" style="background:${o.swatch}"></span>` : ''}<span>${esc(o.label)}</span></button>
+      ${o.say ? UI.speakBtn(o.say, 'opt-speak') : ''}</div>`).join('');
     const title = st.mode === 'daily' ? Content.meta().daily.name : st.stage.title;
     return `<div class="quiz">
       <div class="quiz-top"><button class="icon-btn" id="q-quit">${Icon.close()}</button>
         <div class="bar"><div style="width:${prog}%"></div></div>${hearts}</div>
-      <div class="quiz-title">${esc(title)}</div>
-      <div class="q-prompt">${esc(q.prompt)}</div>
-      <div class="q-body">${body}</div>
-      <div class="opts ${q.type === 'article' ? 'opts-row' : ''}">${opts}</div>
+      <div class="q-stack">
+        <div class="q-illus">${illus}</div>
+        <div class="quiz-title">${esc(title)}</div>
+        <div class="q-prompt">${esc(q.prompt)}</div>
+        ${main ? `<div class="q-main">${main}</div>` : ''}
+        <div class="opts ${q.type === 'article' ? 'opts-row' : ''}">${opts}</div>
+      </div>
       <div class="feedback" id="fb"></div>
     </div>`;
   },
   mount(el) {
     const st = Quiz.st, q = st.questions[st.idx];
     UI.bindSpeak(el);
-    if (q.listen) setTimeout(() => say(q.say), 250);
+    if (q.listen || (autoplayOn() && q.say)) setTimeout(() => say(q.say), 250);
     $('#q-quit', el).onclick = () => {
       Sfx.click();
       UI.sheet(`<div class="sheet-title">Keluar dari soal?</div><p>Progres stage ini tidak disimpan.</p>
@@ -134,9 +141,12 @@ Screens.quiz = {
         const last = st.idx + 1 >= st.questions.length || (st.lives != null && st.lives <= 0);
         const fb = $('#fb', el);
         fb.className = 'feedback show ' + (ok ? 'good' : 'wrong');
-        fb.innerHTML = `<div><b>${ok ? pick(['Benar!', 'Mantap!', 'Sehr gut!', 'Keren!']) : 'Kurang tepat'}</b>
-          <small>${esc(q.reveal)}</small></div>
+        $('.quiz', el).classList.add('answered');
+        fb.innerHTML = `<div class="fb-head"><b>${ok ? pick(['Benar!', 'Mantap!', 'Sehr gut!', 'Keren!']) : 'Kurang tepat'}</b></div>
+          <div class="fb-ans"><div><span class="fb-de">${esc(q.ans)}</span>${q.ansMean ? `<small>${esc(q.ansMean)}</small>` : ''}</div>
+          ${q.ansSay ? UI.speakBtn(q.ansSay) : ''}</div>
           <button class="btn ${ok ? 'primary' : 'danger'}" id="q-next">${last ? 'Lihat hasil' : 'Lanjut'}</button>`;
+        UI.bindSpeak(fb);
         if (st.lives != null) $('.hearts', el).innerHTML = Array.from({ length: st.maxLives }, (_, k) => Icon.heart(k < st.lives, 22)).join('');
         $('#q-next', el).onclick = () => { Sfx.click(); Quiz.next(); };
       };

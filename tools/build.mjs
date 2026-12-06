@@ -33,23 +33,30 @@ for (const code of readdirSync(contentDir)) {
   };
 }
 
-// Gambar karakter/skin hasil tools/process_assets.py
-const images = {};
+// Gambar hasil tools/process_assets.py:
+//   assets/build/<kode>/c01-nama.webp -> "c01", c01-nama-skin1.webp -> "c01-skin1", maps/a1-1.webp -> "map:a1-1"
+const images = {}, dims = {};
 const imgRoot = join(ROOT, 'assets', 'build');
 let imgCount = 0;
+const addImg = (code, id, file) => {
+  (images[code] ||= {})[id] = 'data:image/webp;base64,' + readFileSync(file).toString('base64');
+  imgCount++;
+};
 if (existsSync(imgRoot)) {
   for (const code of readdirSync(imgRoot)) {
     const dir = join(imgRoot, code);
     if (!statSync(dir).isDirectory()) continue;
     for (const f of readdirSync(dir).filter(f => f.endsWith('.webp'))) {
-      const id = f.split(/[-.]/)[0];
-      (images[code] ||= {})[id] = 'data:image/webp;base64,' + readFileSync(join(dir, f)).toString('base64');
-      imgCount++;
+      const m = f.match(/^([crl]\d{2})-[a-z0-9]+(-skin\d+)?\.webp$/);
+      if (m) addImg(code, m[1] + (m[2] || ''), join(dir, f));
     }
+    const mdir = join(dir, 'maps');
+    if (existsSync(mdir)) for (const f of readdirSync(mdir).filter(f => f.endsWith('.webp'))) addImg(code, 'map:' + f.slice(0, -5), join(mdir, f));
+    if (existsSync(join(dir, 'dims.json'))) dims[code] = readJSON(join(dir, 'dims.json'));
   }
 }
 
-const data = JSON.stringify({ languages, packs, images }).replace(/</g, '\\u003c');
+const data = JSON.stringify({ languages, packs, images, dims }).replace(/</g, '\\u003c');
 const jsFiles = readdirSync(join(SRC, 'js')).filter(f => f.endsWith('.js')).sort();
 const js = "(function(){'use strict';\n" + jsFiles.map(f => `// ---- ${f} ----\n` + read(join(SRC, 'js', f))).join('\n') + '\n})();';
 

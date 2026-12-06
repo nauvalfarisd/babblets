@@ -22,6 +22,17 @@ function islandSVG(nodes) {
   </svg>`;
 }
 
+// Data peta chapter: gambar latar (jika sudah diupload) + koordinat node dalam persen
+function mapInfo(ch) {
+  const m = ch.map || {};
+  const img = m.image ? Content.image('map:' + m.image) : null;
+  if (img) {
+    const ov = MapEdit.override(ch.id);
+    return { img, aspect: m.aspect || [2, 3], nodes: ov || m.nodes };
+  }
+  return { img: null, aspect: [MAP_W, MAP_H], nodes: NODE_POS.map(([x, y]) => [x / MAP_W * 100, y / MAP_H * 100]) };
+}
+
 Screens.map = {
   html() {
     const ch = Content.pack().lessons.chapters[0];
@@ -29,49 +40,110 @@ Screens.map = {
     const next = Content.nextStage();
     const done = stages.filter(s => Content.isCleared(s.id)).length;
     const L = Store.L();
+    const info = mapInfo(ch);
     const owned = Content.chars().filter(c => L.owned[c.id]);
-    const side = owned.slice(0, 6);
     const nodes = stages.map((s, i) => {
-      const [x, y] = NODE_POS[i] || [180, 300 - i * 40];
+      const [x, y] = info.nodes[i] || [50, 90 - i * 12];
       const cleared = Content.isCleared(s.id), open = Content.isUnlocked(s.id);
       const state = cleared ? 'cleared' : open ? 'open' : 'locked';
       const inner = cleared ? Icon.check(22) : !open ? Icon.lock(18) : s.boss ? Icon.crown(26) : s.num;
       const isNext = next && next.id === s.id;
-      return `<button class="node ${state} ${s.boss ? 'boss' : ''} ${isNext ? 'next' : ''}" data-stage="${s.id}" style="left:${x / MAP_W * 100}%;top:${y / MAP_H * 100}%">
-        <span class="node-dot">${s.boss && open && !cleared ? Icon.crown(26) : inner}</span>
+      return `<button class="node ${state} ${s.boss ? 'boss' : ''} ${isNext ? 'next' : ''}" data-stage="${s.id}" data-i="${i}" style="left:${x}%;top:${y}%">
+        <span class="node-dot">${inner}</span>
         <span class="node-label">${esc(s.boss ? 'Boss' : s.title)}</span>
-        ${isNext ? `<span class="hero">${L.avatar ? charArt(Content.char(L.avatar)) : heroSVG()}</span>` : ''}
+        ${isNext ? `<span class="hero">${L.avatar ? charIcon(Content.char(L.avatar)) : heroSVG()}</span>` : ''}
       </button>`;
     }).join('');
-    const sideHTML = side.map((c, i) => {
-      const left = i % 2 === 0, row = Math.floor(i / 2);
-      return `<button class="side-char ${left ? 'l' : 'r'}" data-char="${c.id}" style="top:${14 + row * 13}%">${charArt(c)}<span>${esc(c.name)}</span></button>`;
-    }).join('');
-    return `<div class="map-screen">
-      <div class="chapter-chip"><b>${esc(ch.id)}</b> ${esc(ch.title)} <span>${done}/${stages.length}</span></div>
-      <div class="map-wrap">${islandSVG(NODE_POS.slice(0, stages.length))}
-        <div class="cloud c1"></div><div class="cloud c2"></div>
-        ${nodes}${sideHTML}
-        <div class="soon" style="left:${300 / MAP_W * 100}%;top:${108 / MAP_H * 100}%">A1-2 · segera</div>
-      </div>
-      <div class="cta-float">
-        <button class="cta" id="cta">${next ? `${Icon.play(20)} ${next.boss ? 'Lawan Boss' : 'Stage ' + next.num + ': ' + esc(next.title)}` : 'Dungeon Harian'}</button>
+    const col = arr => arr.map(c => `<button class="side-char" data-char="${c.id}">${charIcon(c)}<span>${esc(c.name)}</span></button>`).join('');
+    const left = owned.filter((_, i) => i % 2 === 0).slice(0, 4), right = owned.filter((_, i) => i % 2 === 1).slice(0, 4);
+    const editing = MapEdit.on;
+    return `<div class="map-screen ${editing ? 'editing' : ''}">
+      <div class="map-area" id="map-area">
+        <div class="map-wrap" id="map-wrap">
+          ${info.img ? `<img class="map-img" src="${info.img}" alt="" draggable="false">` : islandSVG(NODE_POS.slice(0, stages.length))}
+          ${nodes}
+        </div>
+        <div class="chapter-chip"><b>${esc(ch.id)}</b> ${esc(ch.title)} <span>${done}/${stages.length}</span></div>
+        ${editing ? '' : `<div class="side-col l">${col(left)}</div><div class="side-col r">${col(right)}</div>`}
+        ${editing ? `<div class="edit-panel"><b>Edit node</b><small>Geser node dengan jari.</small>
+          <div class="row"><button class="btn ghost sm" id="me-reset">Reset</button><button class="btn primary sm" id="me-copy">Salin koordinat</button><button class="btn ghost sm" id="me-done">Selesai</button></div>
+          <textarea id="me-out" readonly></textarea></div>`
+        : `<div class="cta-float"><button class="cta" id="cta">${next ? `${Icon.play(20)} ${next.boss ? 'Lawan Boss' : 'Stage ' + next.num + ': ' + esc(next.title)}` : 'Dungeon Harian'}</button></div>`}
       </div>
     </div>`;
   },
   mount(el) {
-    $$('.node', el).forEach(b => { b.onclick = () => { Sfx.click(); openStageSheet(b.dataset.stage); }; });
+    const ch = Content.pack().lessons.chapters[0];
+    const info = mapInfo(ch);
+    const area = $('#map-area', el), wrap = $('#map-wrap', el);
+    const ar = info.aspect[0] / info.aspect[1];
+    const fit = () => {
+      const r = area.getBoundingClientRect();
+      if (!r.width) return;
+      const w = Math.min(r.width, r.height * ar);
+      wrap.style.width = w + 'px'; wrap.style.height = (w / ar) + 'px';
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(area);
     $$('.side-char', el).forEach(b => { b.onclick = () => { Sfx.click(); UI.go('detail', { id: b.dataset.char, from: 'map' }); }; });
+    if (MapEdit.on) { MapEdit.mount(el, ch, info); return; }
+    $$('.node', el).forEach(b => { b.onclick = () => { Sfx.click(); openStageSheet(b.dataset.stage); }; });
     $('#cta', el).onclick = () => {
       Sfx.click();
       const next = Content.nextStage();
       if (next) openStageSheet(next.id); else UI.go('dungeon');
     };
-    // Gulir supaya node berikutnya terlihat
-    const n = $('.node.next', el);
-    if (n) setTimeout(() => n.scrollIntoView({ block: 'center' }), 30);
-    const L = Store.L();
-    if (!L.introSeen) showIntro();
+    if (!Store.L().introSeen) showIntro();
+  }
+};
+
+// Mode edit node (debug): geser node, salin koordinat persen
+const MapEdit = {
+  on: false,
+  KEY: 'lgacha_map_edit',
+  all() { try { return JSON.parse(localStorage.getItem(this.KEY)) || {}; } catch (e) { return {}; } },
+  override(chId) { return this.all()[Store.data.lang + ':' + chId] || null; },
+  setOverride(chId, nodes) {
+    const a = this.all();
+    if (nodes) a[Store.data.lang + ':' + chId] = nodes; else delete a[Store.data.lang + ':' + chId];
+    try { localStorage.setItem(this.KEY, JSON.stringify(a)); } catch (e) { /* abaikan */ }
+  },
+  mount(el, ch, info) {
+    const wrap = $('#map-wrap', el), out = $('#me-out', el);
+    const nodes = info.nodes.map(n => n.slice());
+    const show = () => { out.value = '"nodes": ' + JSON.stringify(nodes.map(([x, y]) => [+x.toFixed(1), +y.toFixed(1)])); };
+    show();
+    $$('.node', el).forEach(b => {
+      const i = +b.dataset.i;
+      b.onpointerdown = e => {
+        e.preventDefault();
+        b.setPointerCapture(e.pointerId);
+        b.classList.add('drag');
+        const move = ev => {
+          const r = wrap.getBoundingClientRect();
+          const x = Math.max(0, Math.min(100, (ev.clientX - r.left) / r.width * 100));
+          const y = Math.max(0, Math.min(100, (ev.clientY - r.top) / r.height * 100));
+          nodes[i] = [x, y];
+          b.style.left = x + '%'; b.style.top = y + '%';
+          show();
+        };
+        const up = () => {
+          b.classList.remove('drag');
+          b.removeEventListener('pointermove', move); b.removeEventListener('pointerup', up);
+          if (info.img) this.setOverride(ch.id, nodes);
+        };
+        b.addEventListener('pointermove', move); b.addEventListener('pointerup', up);
+      };
+    });
+    $('#me-copy', el).onclick = async () => {
+      out.select();
+      try { await navigator.clipboard.writeText(out.value); UI.toast('Koordinat disalin'); }
+      catch (e) { try { document.execCommand('copy'); UI.toast('Koordinat disalin'); } catch (e2) { UI.toast('Salin manual dari kotak teks'); } }
+    };
+    $('#me-reset', el).onclick = () => { this.setOverride(ch.id, null); UI.refresh(); };
+    $('#me-done', el).onclick = () => { this.on = false; UI.refresh(); };
+    if (!info.img) UI.toast('Gambar peta belum ada: koordinat hanya untuk peta sementara');
   }
 };
 

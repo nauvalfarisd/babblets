@@ -1,88 +1,100 @@
 #!/usr/bin/env python3
-"""Proses gambar karakter: assets/raw/<kode>/cNN-nama.png -> assets/build/<kode>/cNN-nama.webp
+"""Proses aset gambar: assets/raw/<kode>/ -> assets/build/<kode>/ (WebP kualitas 80).
 
-Langkah: hapus latar putih (flood fill dari tepi, jadi putih di dalam karakter aman),
-potong ruang kosong, kecilkan ke maks 512px, simpan WebP kualitas 80.
+Karakter (latar lingkungan TIDAK dihapus):
+  cNN-nama.png / rNN-nama.png  -> 4:3, 640x480 (common/rare, jendela gambar)
+  lNN-nama.png                 -> 2:3, 512x768 (legendary, full art)
+  cNN-nama-skin1.png           -> skin, rasio sama dengan karakternya
+  Jika rasio gambar tidak pas, dipotong di tengah.
+Peta:
+  maps/a1-1.jpg                -> lebar 768, rasio asli
+
+Juga menulis assets/build/<kode>/dims.json (ukuran tiap gambar) untuk crop ikon.
+Aturan nama: huruf kecil, ä/ö/ü -> ae/oe/ue, ß -> ss, tanpa spasi.
 Setelah ini jalankan: node tools/build.mjs
 
-Pakai: python3 tools/process_assets.py [--threshold 235] [--force]
+Pakai: python3 tools/process_assets.py [--force]
 """
 import argparse
+import json
+import re
 import sys
-from collections import deque
 from pathlib import Path
 
-from PIL import Image, ImageFilter
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "assets" / "raw"
 OUT = ROOT / "assets" / "build"
-MAX = 512
+EXT = (".png", ".jpg", ".jpeg", ".webp")
+CHAR_RE = re.compile(r"^([crl])(\d{2})-[a-z0-9]+(-skin\d+)?$")
+MAP_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 
 
-def remove_white_bg(img, threshold):
-    img = img.convert("RGBA")
-    w, h = img.size
-    px = img.load()
-    near_white = lambda p: p[0] >= threshold and p[1] >= threshold and p[2] >= threshold
-    mask = Image.new("L", (w, h), 255)
-    mp = mask.load()
-    seen = bytearray(w * h)
-    q = deque()
-    for x in range(w):
-        q.append((x, 0)); q.append((x, h - 1))
-    for y in range(h):
-        q.append((0, y)); q.append((w - 1, y))
-    while q:
-        x, y = q.popleft()
-        i = y * w + x
-        if seen[i]:
-            continue
-        seen[i] = 1
-        if not near_white(px[x, y]):
-            continue
-        mp[x, y] = 0
-        if x > 0: q.append((x - 1, y))
-        if x < w - 1: q.append((x + 1, y))
-        if y > 0: q.append((x, y - 1))
-        if y < h - 1: q.append((x, y + 1))
-    # Haluskan tepi supaya tidak bergerigi
-    mask = mask.filter(ImageFilter.GaussianBlur(0.8))
-    r, g, b, a = img.split()
-    a = Image.composite(a, Image.new("L", (w, h), 0), mask)
-    img.putalpha(a)
-    return img
+def fit_ratio(img, rw, rh, size):
+    """Potong tengah ke rasio rw:rh lalu ubah ke ukuran size (w, h)."""
+    return ImageOps.fit(img, size, Image.LANCZOS, centering=(0.5, 0.5))
 
 
-def process(src, dst, threshold):
-    img = Image.open(src)
-    img = remove_white_bg(img, threshold)
-    bbox = img.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox()
-    if bbox:
-        img = img.crop(bbox)
-    img.thumbnail((MAX, MAX), Image.LANCZOS)
-    dst.parent.mkdir(parents=True, exist_ok=True)
+def process_char(src, dst):
+    m = CHAR_RE.match(src.stem)
+    img = Image.open(src).convert("RGB")
+    if m.group(1) == "l":
+        img = fit_ratio(img, 2, 3, (512, 768))
+    else:
+        img = fit_ratio(img, 4, 3, (640, 480))
+    img.save(dst, "WEBP", quality=80, method=6)
+    return img.size
+
+
+def process_map(src, dst):
+    img = Image.open(src).convert("RGB")
+    if img.width > 768:
+        img = img.resize((768, round(img.height * 768 / img.width)), Image.LANCZOS)
     img.save(dst, "WEBP", quality=80, method=6)
     return img.size
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--threshold", type=int, default=235, help="nilai RGB minimal yang dianggap putih")
     ap.add_argument("--force", action="store_true", help="proses ulang walau hasil sudah ada")
     args = ap.parse_args()
-    files = sorted(p for p in RAW.glob("*/*") if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"))
-    if not files:
-        print("Tidak ada gambar di assets/raw/<kode>/")
-        return 0
-    for src in files:
-        dst = OUT / src.parent.name / (src.stem.lower() + ".webp")
-        if dst.exists() and not args.force and dst.stat().st_mtime >= src.stat().st_mtime:
-            print(f"lewati  {src.relative_to(ROOT)}")
-            continue
-        size = process(src, dst, args.threshold)
-        print(f"ok      {src.relative_to(ROOT)} -> {dst.relative_to(ROOT)} {size[0]}x{size[1]} {dst.stat().st_size // 1024} KB")
-    return 0
+    bad = 0
+    for lang_dir in sorted(p for p in RAW.iterdir() if p.is_dir()):
+        out_dir = OUT / lang_dir.name
+        dims_path = out_dir / "dims.json"
+        dims = json.loads(dims_path.read_text()) if dims_path.exists() else {}
+        jobs = []
+        for src in sorted(lang_dir.glob("*")):
+            if src.suffix.lower() not in EXT:
+                continue
+            m = CHAR_RE.match(src.stem)
+            if not m:
+                print(f"NAMA SALAH  {src.relative_to(ROOT)}  (contoh: c01-teekroete.png, r08-ampelchamaeleon.png, l01-wolpertinger.png)")
+                bad += 1
+                continue
+            key = m.group(1) + m.group(2) + (m.group(3) or "")
+            jobs.append((src, out_dir / (src.stem + ".webp"), key, process_char))
+        for src in sorted((lang_dir / "maps").glob("*")) if (lang_dir / "maps").is_dir() else []:
+            if src.suffix.lower() not in EXT:
+                continue
+            if not MAP_RE.match(src.stem):
+                print(f"NAMA SALAH  {src.relative_to(ROOT)}  (contoh: a1-1.jpg)")
+                bad += 1
+                continue
+            jobs.append((src, out_dir / "maps" / (src.stem + ".webp"), "map:" + src.stem, process_map))
+        for src, dst, key, fn in jobs:
+            if dst.exists() and not args.force and dst.stat().st_mtime >= src.stat().st_mtime and key in dims:
+                print(f"lewati  {src.relative_to(ROOT)}")
+                continue
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            size = fn(src, dst)
+            dims[key] = list(size)
+            print(f"ok      {src.relative_to(ROOT)} -> {dst.relative_to(ROOT)} {size[0]}x{size[1]} {dst.stat().st_size // 1024} KB")
+        if jobs:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            dims_path.write_text(json.dumps(dims, indent=1, sort_keys=True))
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":

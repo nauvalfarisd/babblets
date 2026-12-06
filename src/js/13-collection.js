@@ -8,7 +8,7 @@ Screens.collection = {
     const cards = sorted.map(c => {
       const own = L.owned[c.id];
       return `<button class="ccard r-${c.rarity} ${own ? '' : 'missing'}" data-id="${c.id}">
-        ${charArt(c, { silhouette: !own })}
+        ${charIcon(c, { silhouette: !own })}
         <b>${own ? esc(c.name) : '???'}</b>
         ${own > 1 ? `<i class="dup">x${own}</i>` : ''}
       </button>`;
@@ -44,7 +44,9 @@ Screens.detail = {
     return `<div class="page detail r-${c.rarity}">
       <div class="page-head"><button class="icon-btn" id="d-back">${Icon.back()}</button><div><small>${rarityLabel(c.rarity)} · ${esc(c.id.toUpperCase())}</small><b>${own ? esc(c.name) : '???'}</b></div></div>
       <div class="detail-card">
-        <div class="detail-art">${charArt(c, { silhouette: !own })}</div>
+        <div class="detail-art ${CropEdit.on ? 'cropping' : ''}">${charCard(c, { silhouette: !own })}${CropEdit.on ? '<div class="crop-box" id="crop-box"></div>' : ''}</div>
+        ${CropEdit.on ? `<div class="crop-panel"><div class="row"><span>Ukuran</span><input type="range" id="crop-s" min="15" max="100" value="${(c.icon || {}).s || 55}"><span class="crop-prev" id="crop-prev">${charIcon(c)}</span></div>
+          <textarea id="crop-out" readonly></textarea><div class="row"><button class="btn primary sm" id="crop-copy">Salin</button><button class="btn ghost sm" id="crop-done">Selesai</button></div></div>` : ''}
         ${own ? `<div class="detail-name">${esc(c.name)} ${UI.speakBtn(c.name)}</div>
         <div class="parts">${parts}</div>
         <p class="desc">${esc(c.desc)}</p>
@@ -60,6 +62,7 @@ Screens.detail = {
   mount(el, p) {
     const id = p.id, c = Content.char(id), L = Store.L(), meta = Content.meta();
     UI.bindSpeak(el);
+    if (CropEdit.on) CropEdit.mount(el, c);
     $('#d-back', el).onclick = () => { Sfx.click(); UI.go(p.from || 'collection'); };
     const av = $('#d-avatar', el);
     if (av) av.onclick = () => { L.avatar = id; Store.save(); Sfx.click(); UI.refresh(); };
@@ -81,5 +84,40 @@ Screens.detail = {
         Store.save(); UI.refresh();
       };
     });
+  }
+};
+
+// Editor titik crop ikon (debug): geser kotak di gambar, atur ukuran, salin JSON
+const CropEdit = {
+  on: false,
+  mount(el, c) {
+    const box = $('#crop-box', el), scene = $('.detail-art .scene', el), out = $('#crop-out', el), range = $('#crop-s', el);
+    const ic = Object.assign({ x: 50, y: 50, s: 55 }, c.icon || {});
+    const draw = () => {
+      const r = scene.getBoundingClientRect(), host = box.parentElement.getBoundingClientRect();
+      const side = r.width * ic.s / 100;
+      box.style.width = box.style.height = side + 'px';
+      box.style.left = (r.left - host.left + r.width * ic.x / 100 - side / 2) + 'px';
+      box.style.top = (r.top - host.top + r.height * ic.y / 100 - side / 2) + 'px';
+      out.value = `"icon": ${JSON.stringify({ x: +ic.x.toFixed(1), y: +ic.y.toFixed(1), s: +ic.s })}   // ${c.id}`;
+      c.icon = Object.assign({}, ic);
+      $('#crop-prev', el).innerHTML = charIcon(c);
+    };
+    setTimeout(draw, 30);
+    range.oninput = () => { ic.s = +range.value; draw(); };
+    const drag = e => {
+      const r = scene.getBoundingClientRect();
+      ic.x = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100));
+      ic.y = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100));
+      draw();
+    };
+    const host = box.parentElement;
+    host.onpointerdown = e => { e.preventDefault(); host.setPointerCapture(e.pointerId); drag(e); host.onpointermove = drag; };
+    host.onpointerup = () => { host.onpointermove = null; };
+    $('#crop-copy', el).onclick = async () => {
+      out.select();
+      try { await navigator.clipboard.writeText(out.value); UI.toast('Disalin'); } catch (e) { UI.toast('Salin manual dari kotak teks'); }
+    };
+    $('#crop-done', el).onclick = () => { CropEdit.on = false; UI.refresh(); };
   }
 };

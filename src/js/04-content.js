@@ -9,6 +9,7 @@ const Content = {
   pack() { return DATA.packs[Store.data.lang]; },
   meta() { return this.pack().meta; },
   image(id) { const m = DATA.images[Store.data.lang]; return m ? m[id] : null; },
+  imageDims(id) { const m = (DATA.dims || {})[Store.data.lang]; return m ? m[id] : null; },
 
   chars() { return this.pack().characters.characters; },
   char(id) { return this.chars().find(c => c.id === id); },
@@ -63,10 +64,15 @@ const Content = {
   makeQuestion(item, avoidType) {
     if (item.kind === 'q') {
       const q = item.q;
-      const opts = shuffle(q.o.map((t, i) => ({ label: t, ok: i === q.a })));
+      const target = q.oLang !== 'id';   // opsi berbahasa target (default) atau Indonesia
+      const opts = shuffle(q.o.map((t, i) => ({ label: t, ok: i === q.a, say: target ? t : null })));
+      const full = q.s ? q.s.replace('___', q.o[q.a]) : (target ? q.o[q.a] : null);
       return {
-        itemId: item.id, type: 'custom', prompt: q.q, sentence: q.s || null, say: q.say || null,
-        options: opts, answer: opts.findIndex(o => o.ok), reveal: q.o[q.a], revealSay: null
+        itemId: item.id, type: 'custom', prompt: q.q, sentence: q.s || null,
+        say: q.say || (q.s ? q.s.replace('___', '…') : null),
+        illus: q.illustration || null,
+        options: opts, answer: opts.findIndex(o => o.ok),
+        ans: full || q.o[q.a], ansMean: q.m || (target ? '' : q.o[q.a]), ansSay: full
       };
     }
     const v = item.v, st = item.stage, langName = this.meta().name;
@@ -79,20 +85,20 @@ const Content = {
     let q;
     if (type === 'article') {
       const arts = this.meta().articles || [];
-      q = { prompt: 'Pilih artikelnya', big: v.w, sub: v.m, options: arts.map(a => ({ label: a, ok: a === v.art, art: a })) };
+      q = { prompt: 'Pilih artikelnya', big: v.w, bigSay: v.w, sub: v.m, illus: v.illustration, options: arts.map(a => ({ label: a, ok: a === v.art, art: a, say: a })) };
     } else if (type === 'reverse') {
       q = {
-        prompt: 'Mana bahasa ' + langName + '-nya?', big: v.color ? null : v.m, swatch: v.color || null,
-        options: shuffle([v, ...others].map(o => ({ label: this.wordLabel(o), ok: o === v })))
+        prompt: 'Mana bahasa ' + langName + '-nya?', big: v.m, illus: v.illustration,
+        options: shuffle([v, ...others].map(o => ({ label: this.wordLabel(o), ok: o === v, say: this.sayText(o) })))
       };
     } else if (type === 'listen') {
-      q = { prompt: 'Dengarkan, lalu pilih artinya', listen: true, options: shuffle([v, ...others].map(o => ({ label: o.m, ok: o === v, swatch: o.color }))) };
+      q = { prompt: 'Dengarkan, lalu pilih artinya', listen: true, illus: null, neutral: 'listen', options: shuffle([v, ...others].map(o => ({ label: o.m, ok: o === v, swatch: o.color }))) };
     } else {
-      q = { prompt: 'Apa artinya?', big: this.wordLabel(v), say, options: shuffle([v, ...others].map(o => ({ label: o.m, ok: o === v, swatch: o.color }))) };
+      q = { prompt: 'Apa artinya?', big: this.wordLabel(v), bigSay: say, illus: null, neutral: 'meaning', options: shuffle([v, ...others].map(o => ({ label: o.m, ok: o === v, swatch: o.color }))) };
     }
     return Object.assign(q, {
-      itemId: item.id, type, say: q.say || (type === 'listen' ? say : null),
-      answer: q.options.findIndex(o => o.ok), reveal: this.wordLabel(v) + ' = ' + v.m, revealSay: say
+      itemId: item.id, type, say: q.bigSay || (type === 'listen' ? say : null),
+      answer: q.options.findIndex(o => o.ok), ans: this.wordLabel(v), ansMean: v.m, ansSay: say
     });
   },
 

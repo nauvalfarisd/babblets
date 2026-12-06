@@ -82,7 +82,7 @@ Screens.reveal = {
     const cards = res.map((r, i) => `<button class="rcard r-${r.c.rarity}" data-i="${i}">
       <div class="rcard-inner">
         <div class="rcard-back"><span>?</span></div>
-        <div class="rcard-front">${charArt(r.c, { skin: null })}<b>${esc(r.c.name)}</b>
+        <div class="rcard-front">${res.length === 1 ? charScene(r.c, { skin: null }) : charIcon(r.c, { skin: null })}<b>${esc(r.c.name)}</b>
           <small>${r.isNew ? '<i class="new">BARU</i>' : `+${r.shards} ${esc(curName('shard'))}`}</small></div>
       </div></button>`).join('');
     return `<div class="reveal ${res.length > 1 ? 'multi' : 'single'}">

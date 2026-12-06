@@ -50,9 +50,10 @@ Screens.menu = {
       <div class="card">
         <label class="lbl">Suara</label>
         <div class="row"><span>Efek suara</span><button class="btn ghost sm" id="m-sound">${Store.data.sound !== false ? 'Nyala' : 'Mati'}</button></div>
+        <div class="row"><span>Autoplay pelafalan</span><button class="btn ghost sm" id="m-auto">${Store.data.autoplay !== false ? 'Nyala' : 'Mati'}</button></div>
         <div class="row"><span>Pelafalan</span><span class="muted">${Speech.available ? 'Didukung' : 'Tidak didukung'}</span></div>
       </div>
-      <p class="muted center" id="m-ver">Language Gacha · prototipe v0.1</p>
+      <p class="muted center" id="m-ver">Language Gacha · prototipe v0.2</p>
     </div>`;
   },
   mount(el) {
@@ -62,6 +63,7 @@ Screens.menu = {
       Store.data.name = v; Store.save(); Sfx.click(); UI.toast('Nama disimpan'); UI.refresh();
     };
     $('#m-lang', el).onclick = () => { Sfx.click(); UI.go('lang'); };
+    $('#m-auto', el).onclick = () => { Store.data.autoplay = Store.data.autoplay === false; Store.save(); Sfx.click(); UI.refresh(); };
     $('#m-sound', el).onclick = () => { Store.data.sound = Store.data.sound === false; Store.save(); Sfx.click(); UI.refresh(); };
     $('#m-export', el).onclick = () => {
       const code = Store.exportCode();
@@ -127,6 +129,8 @@ const Debug = {
         <button class="btn ghost sm" id="db-unlock">Buka semua stage</button>
         <button class="btn ghost sm" id="db-daily">Reset hadiah harian</button>
         <button class="btn ghost sm" id="db-chars">Dapat semua karakter</button>
+        <button class="btn ghost sm" id="db-nodes">Edit node peta</button>
+        <button class="btn ghost sm" id="db-crop">Edit crop ikon</button>
         <button class="btn danger sm" id="db-reset">Reset progres bahasa ini</button>
         <button class="btn danger sm" id="db-wipe">Hapus semua data</button>
       </div>
@@ -138,6 +142,8 @@ const Debug = {
         $('#db-shard', s).onclick = () => { L.shards += 200; done('Ditambah'); };
         $('#db-unlock', s).onclick = () => { Content.flat().forEach(st => { if (!L.stages[st.id]) L.stages[st.id] = { clears: 1, best: 100 }; }); done('Semua stage terbuka'); };
         $('#db-daily', s).onclick = () => { L.dailyLast = ''; done('Hadiah harian bisa diambil lagi'); };
+        $('#db-nodes', s).onclick = () => { MapEdit.on = true; close(); UI.go('map'); };
+        $('#db-crop', s).onclick = () => { CropEdit.on = true; Content.chars().forEach(c => { L.owned[c.id] = L.owned[c.id] || 1; }); Store.save(); close(); UI.toast('Buka kartu di Koleksi untuk atur crop'); UI.go('collection'); };
         $('#db-chars', s).onclick = () => { Content.chars().forEach(c => { L.owned[c.id] = L.owned[c.id] || 1; }); done('Semua karakter didapat'); };
         // Konfirmasi dengan ketuk dua kali (confirm() diblokir di sebagian browser/iframe)
         const twice = (btn, fn) => { btn.onclick = () => { if (btn.dataset.sure) { fn(); return; } btn.dataset.sure = '1'; btn.textContent = 'Ketuk lagi untuk yakin'; }; };

@@ -34,7 +34,7 @@ function curName(key) {
 }
 
 // ---- Placeholder karakter (SVG prosedural dari data "ph") ----
-function placeholderSVG(c) {
+function placeholderBody(c) {
   const p = c.ph || { body: '#cccccc', accent: '#999999', ears: 'round', pattern: 'none' };
   const B = p.body, A = p.accent, D = shade(B, -0.25), sw = 5;
   const st = `stroke="${INK}" stroke-width="${sw}" stroke-linejoin="round"`;
@@ -60,8 +60,7 @@ function placeholderSVG(c) {
     case 'window': pat = `<circle cx="100" cy="158" r="13" fill="#bfe6ff" stroke="${A}" stroke-width="6"/>`; front = `<path d="M60 176 L40 196 L74 190Z M140 176 L160 196 L126 190Z" fill="${A}" ${st}/>`; break;
   }
   const rare = c.rarity !== 'common';
-  return `<svg viewBox="0 0 200 210" class="ph-svg">
-    <ellipse cx="100" cy="198" rx="56" ry="9" fill="rgba(0,0,0,.12)"/>
+  return `<ellipse cx="100" cy="198" rx="56" ry="9" fill="rgba(0,0,0,.12)"/>
     ${back}
     <path d="M100 52 C150 52 166 90 164 128 C162 172 136 192 100 192 C64 192 38 172 36 128 C34 90 50 52 100 52Z" fill="${B}" ${st}/>
     ${pat}
@@ -73,21 +72,76 @@ function placeholderSVG(c) {
       <path d="M92 122 Q100 130 108 122" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
     </g>
     ${front}
-    ${rare ? `<path d="M168 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff6a8" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>` : ''}
-  </svg>`;
+    ${rare ? `<path d="M168 40l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#fff6a8" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>` : ''}`;
+}
+function placeholderSVG(c) { return `<svg viewBox="0 0 200 210" class="ph-svg">${placeholderBody(c)}</svg>`; }
+
+// Latar lingkungan placeholder (sampai gambar asli diupload)
+function envSVG(c, w, h) {
+  const e = (c.ph && c.ph.env) || { top: '#cdeffd', ground: '#a8dd7a', kind: 'field' };
+  const gy = h * 0.68, uid = 'e' + c.id + w;
+  const star = (x, y) => `<circle cx="${x}" cy="${y}" r="2.5" fill="#fff6c2"/>`;
+  let deco = '';
+  switch (e.kind) {
+    case 'field': deco = [0.1, 0.25, 0.75, 0.9].map(f => `<path d="M${w * f} ${gy + 10} v-60" stroke="#6bbf59" stroke-width="6"/><ellipse cx="${w * f + 6}" cy="${gy - 40}" rx="7" ry="16" fill="#f6c945" stroke="${INK}" stroke-width="3"/>`).join(''); break;
+    case 'orchard': deco = [0.12, 0.88].map(f => `<rect x="${w * f - 6}" y="${gy - 50}" width="12" height="50" fill="#a0724a" stroke="${INK}" stroke-width="3"/><circle cx="${w * f}" cy="${gy - 70}" r="40" fill="#6bbf59" stroke="${INK}" stroke-width="4"/><circle cx="${w * f - 14}" cy="${gy - 72}" r="6" fill="#ef5b5b"/><circle cx="${w * f + 12}" cy="${gy - 58}" r="6" fill="#ef5b5b"/>`).join(''); break;
+    case 'kitchen': deco = Array.from({ length: 8 }, (_, i) => `<rect x="${i * w / 8}" y="${gy}" width="${w / 8}" height="${h - gy}" fill="${i % 2 ? '#fff' : '#ffe2b8'}" opacity=".6"/>`).join('') + `<rect x="${w * 0.7}" y="${h * 0.12}" width="${w * 0.2}" height="${h * 0.22}" rx="6" fill="#bfe6ff" stroke="${INK}" stroke-width="4"/>`; break;
+    case 'sky': deco = [[0.15, 0.2], [0.8, 0.3], [0.5, 0.85]].map(([x, y]) => `<ellipse cx="${w * x}" cy="${h * y}" rx="44" ry="18" fill="#fff" stroke="${INK}" stroke-width="3"/>`).join(''); break;
+    case 'pond': deco = `<ellipse cx="${w / 2}" cy="${gy + 30}" rx="${w * 0.42}" ry="34" fill="#5ec8e5" stroke="${INK}" stroke-width="4"/><ellipse cx="${w * 0.2}" cy="${gy + 26}" rx="22" ry="8" fill="#6bbf59" stroke="${INK}" stroke-width="3"/>`; break;
+    case 'sea': deco = [[0.15, 0.3], [0.85, 0.2], [0.8, 0.6], [0.2, 0.7]].map(([x, y]) => `<circle cx="${w * x}" cy="${h * y}" r="8" fill="none" stroke="#bfe6ff" stroke-width="3"/>`).join('') + `<path d="M${w * 0.08} ${h} q10 -60 0 -110 M${w * 0.92} ${h} q-10 -50 0 -90" stroke="#4caf50" stroke-width="8" fill="none"/>`; break;
+    case 'night': deco = [[.1, .1], [.3, .25], [.85, .12], [.7, .3], [.5, .08], [.92, .45]].map(([x, y]) => star(w * x, h * y)).join('') + `<circle cx="${w * 0.82}" cy="${h * 0.2}" r="26" fill="#fff3b0" stroke="${INK}" stroke-width="3"/>`; break;
+    case 'desert': deco = `<circle cx="${w * 0.84}" cy="${h * 0.18}" r="30" fill="#ffd84a" stroke="${INK}" stroke-width="3"/><path d="M0 ${gy} q${w * 0.25} -40 ${w * 0.5} 0 t${w * 0.5} 0" fill="#f2c46d" stroke="${INK}" stroke-width="3"/>`; break;
+    case 'space': deco = [[.1, .15], [.2, .6], [.35, .1], [.9, .7], [.8, .1], [.6, .2]].map(([x, y]) => star(w * x, h * y)).join('') + `<circle cx="${w * 0.15}" cy="${h * 0.3}" r="22" fill="#ff8fab" stroke="${INK}" stroke-width="3"/><ellipse cx="${w * 0.15}" cy="${h * 0.3}" rx="36" ry="8" fill="none" stroke="${INK}" stroke-width="3"/>`; break;
+  }
+  return `<defs><linearGradient id="${uid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${e.top}"/><stop offset="1" stop-color="${shade(e.top, 0.35)}"/></linearGradient></defs>
+    <rect width="${w}" height="${h}" fill="url(#${uid})"/>${e.kind === 'space' || e.kind === 'sea' || e.kind === 'sky' || e.kind === 'night' ? '' : `<rect y="${gy}" width="${w}" height="${h - gy}" fill="${e.ground}"/><path d="M0 ${gy}H${w}" stroke="${INK}" stroke-width="3"/>`}${deco}`;
 }
 
-// Gambar karakter: aset asli (WebP tertanam) atau placeholder
-function charArt(c, opts = {}) {
-  const L = Store.L();
-  const skinId = opts.skin !== undefined ? opts.skin : L.equipped[c.id];
-  const skin = skinId ? Content.skins().find(s => s.id === skinId) : null;
-  const img = (skin && Content.image(skin.id)) || Content.image(c.id);
-  let style = '';
-  if (opts.silhouette) style = 'filter:brightness(0) opacity(.18)';
-  else if (skin && !Content.image(skin.id) && skin.filter) style = 'filter:' + skin.filter;
-  const inner = img ? `<img src="${img}" alt="" draggable="false">` : placeholderSVG(c);
-  return `<div class="art" style="${style}">${inner}</div>`;
+function charSkin(c, opts) {
+  const skinId = opts.skin !== undefined ? opts.skin : Store.L().equipped[c.id];
+  return skinId ? Content.skins().find(s => s.id === skinId) : null;
+}
+function charImg(c, skin) { return (skin && Content.image(skin.id)) || Content.image(c.id); }
+function artFilter(c, skin, opts) {
+  if (opts.silhouette) return 'filter:brightness(0) opacity(.2)';
+  if (skin && !Content.image(skin.id) && skin.filter) return 'filter:' + skin.filter;
+  return '';
+}
+const isTall = c => c.rarity === 'legendary';
+
+// Gambar penuh: common/rare 4:3, legendary 2:3 (latar lingkungan ikut)
+function charScene(c, opts = {}) {
+  const skin = charSkin(c, opts), img = charImg(c, skin);
+  const [w, h] = isTall(c) ? [400, 600] : [400, 300];
+  const inner = img ? `<img src="${img}" alt="" draggable="false">`
+    : `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid slice">${envSVG(c, w, h)}<svg x="${w / 2 - 110}" y="${h * 0.68 - 200}" width="220" height="231" viewBox="0 0 200 210">${placeholderBody(c)}</svg></svg>`;
+  return `<div class="scene ${isTall(c) ? 'tall' : 'wide'}" style="${artFilter(c, skin, opts)}">${inner}</div>`;
+}
+
+// Ikon kotak: crop dari gambar penuh (titik crop di characters.json "icon")
+function charIcon(c, opts = {}) {
+  const skin = charSkin(c, opts), img = charImg(c, skin);
+  const style = artFilter(c, skin, opts);
+  if (!img) {
+    const e = (c.ph && c.ph.env) || { top: '#cdeffd' };
+    return `<div class="icon-art" style="background:${opts.silhouette ? '#d9d4e6' : e.top}"><div class="ia-in" style="${style}">${placeholderSVG(c)}</div></div>`;
+  }
+  const ic = c.icon || { x: 50, y: 50, s: 60 };
+  const dims = Content.imageDims(skin && Content.image(skin.id) ? skin.id : c.id) || (isTall(c) ? [512, 768] : [640, 480]);
+  const s = ic.s / 100, ar = dims[1] / dims[0];
+  const left = (0.5 - (ic.x / 100) / s) * 100, top = (0.5 - (ic.y / 100) * ar / s) * 100;
+  return `<div class="icon-art crop" style="${opts.silhouette ? 'background:#d9d4e6' : ''}"><img src="${img}" alt="" draggable="false" style="${style};width:${(100 / s).toFixed(2)}%;left:${left.toFixed(2)}%;top:${top.toFixed(2)}%"></div>`;
+}
+
+// Kompatibel: dipakai di tempat lama (avatar, hero, banner) → ikon
+function charArt(c, opts = {}) { return charIcon(c, opts); }
+
+// Kartu lengkap
+function charCard(c, opts = {}) {
+  const own = !opts.silhouette;
+  const name = own ? esc(c.name) : '???';
+  if (isTall(c)) return `<div class="card-full r-${c.rarity}">${charScene(c, opts)}<div class="cf-name">${name}</div><i class="cf-rar">${rarityLabel(c.rarity)}</i></div>`;
+  return `<div class="card-frame r-${c.rarity}"><div class="cw">${charScene(c, opts)}</div><div class="cf-name">${name}</div><i class="cf-rar">${rarityLabel(c.rarity)}</i></div>`;
 }
 
 function rarityLabel(r) { return { common: 'Common', rare: 'Rare', legendary: 'Legendary' }[r] || r; }
