@@ -44,7 +44,7 @@ Screens.detail = {
       ${CropEdit.on ? `<div class="detail-card"><div class="detail-art cropping">${charScene(c, { skin: null })}<div class="crop-box" id="crop-box"></div></div>
         <div class="crop-panel"><div class="row"><span>Ukuran</span><input type="range" id="crop-s" min="10" max="100" value="${(c.icon || {}).s || 55}"><span class="crop-prev" id="crop-prev">${charIcon(c)}</span></div>
         <textarea id="crop-out" readonly></textarea><div class="row"><button class="btn primary sm" id="crop-copy">Salin</button><button class="btn ghost sm" id="crop-done">Selesai</button></div></div></div>`
-      : `<div class="card-stage">${Card.html(c, { silhouette: !own, size: 'lg' })}</div>
+      : `<div class="card-stage">${Card.html(c, { silhouette: !own })}</div>
       <p class="hint">${own ? 'Ketuk kalimat untuk mendengar. Ketuk kartu untuk membalik.' : 'Ketuk kartu untuk membalik.'}</p>
       <div class="card">
         ${own ? `<div class="row small"><span class="muted">Dimiliki: ${own}</span>

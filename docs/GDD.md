@@ -61,7 +61,9 @@ Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan t
 - Rare: bingkai foil emas tipis, gambar 4:3 utuh, garis emas lurus, bintang berkelip.
 - Legendary: full art 2:3, hologram mengikuti jari dan kemiringan HP, panel kaca. Punya tab "Legende" bila ada teks legenda.
 - Belakang kartu: biru gelap dengan pola siluet, medali bintang emas, nama game di pita.
-- Isi depan: nama, kata pembentuk lengkap dengan artikel + arti, kalimat contoh + terjemahan, habitat.
+- Isi depan: nama, kata pembentuk lengkap dengan artikel (der biru, die merah, das hijau) + arti, kalimat contoh + terjemahan, habitat, level, nomor kartu (#001 / 60).
+- Satu desain belakang untuk semua rarity, supaya rarity tidak ketahuan sebelum dibalik. Saat gacha, rarity diumumkan lewat warna cahaya: hijau (common), emas (rare), pelangi (legendary).
+- Implementasi: `src/js/08-card.js` + bagian "Kartu Babblets" di `src/styles.css`. Kartu digambar 340px lalu diskalakan.
 - Tanpa ikon speaker. Suara diputar dengan mengetuk nama, kata, kalimat, atau habitat. Ketuk bagian lain kartu untuk membalik.
 
 ## Gambar karakter

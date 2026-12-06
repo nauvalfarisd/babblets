@@ -81,7 +81,7 @@ Screens.reveal = {
   html({ res }) {
     const one = res.length === 1;
     const cards = res.map((r, i) => `<div class="rslot ${r.isNew ? 'is-new' : ''}" data-i="${i}">
-      ${Card.html(r.c, { flipped: true, size: one ? 'lg' : 'sm' })}
+      ${Card.html(r.c, { flipped: true })}
       <small class="rtag">${r.isNew ? '<i class="new">BARU</i>' : `+${r.shards} ${esc(curName('shard'))}`}</small></div>`).join('');
     return `<div class="reveal ${one ? 'single' : 'multi'}">
       <h2>Ketuk kartu untuk membuka</h2>
@@ -94,20 +94,20 @@ Screens.reveal = {
     let opened = 0;
     const open = slot => {
       if (slot.classList.contains('open')) return;
-      slot.classList.add('open');
-      $('.bcard', slot).classList.remove('flipped');
       const r = res[+slot.dataset.i];
+      slot.classList.add('open', 'glow-' + r.c.rarity);
+      $('.bb-card', slot).classList.remove('flipped');
       Sfx.reveal(r.c.rarity);
       opened++;
       if (opened === res.length) { $('#rv-all', el).hidden = true; $('#rv-done', el).hidden = false; }
     };
-    if (res.length === 1) Card.bind(el, { flip: false });
-    $$('.rslot', el).forEach(s => {
-      s.addEventListener('click', () => {
+    Card.bind(el, {
+      onClick: card => {
+        const s = card.closest('.rslot');
         if (!s.classList.contains('open')) open(s);
         else if (res.length > 1) UI.go('detail', { id: res[+s.dataset.i].c.id, from: 'collection' });
-        else $('.bcard', s).classList.toggle('flipped');
-      });
+        else card.classList.toggle('flipped');
+      }
     });
     $('#rv-all', el).onclick = () => { $$('.rslot', el).forEach((s, i) => setTimeout(() => open(s), i * 120)); };
     $('#rv-done', el).onclick = () => { Sfx.click(); UI.go('gacha'); };

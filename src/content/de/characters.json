@@ -1,10 +1,12 @@
 {
-  "_doc": "Gambar: assets/raw/de/characters/<id>-<nama>.jpg (common/rare 4:3, legendary 2:3, latar tidak dihapus). icon = titik crop wajah dalam persen: x,y = pusat, s = lebar kotak terhadap lebar gambar. Koreksi lewat Debug > Edit crop ikon. banner null = tidak keluar di gacha.",
+  "_doc": "Gambar: assets/raw/de/characters/<id>-<nama>.jpg (common/rare 4:3, legendary 2:3, latar tidak dihapus). icon = titik crop wajah dalam persen: x,y = pusat, s = lebar kotak terhadap lebar gambar. Koreksi lewat Debug > Edit crop ikon. banner null = tidak keluar di gacha. level = level materi yang tampil di kartu; no = nomor kartu (#001/60).",
   "characters": [
     {
       "id": "c01",
       "name": "Teekröte",
       "rarity": "common",
+      "level": "A1",
+      "no": 1,
       "banner": "A",
       "parts": [
         {
@@ -33,6 +35,8 @@
       "id": "c02",
       "name": "Brezelschlange",
       "rarity": "common",
+      "level": "A1",
+      "no": 2,
       "banner": "A",
       "parts": [
         {
@@ -61,6 +65,8 @@
       "id": "c03",
       "name": "Kaktusigel",
       "rarity": "common",
+      "level": "A1",
+      "no": 3,
       "banner": "A",
       "parts": [
         {
@@ -89,6 +95,8 @@
       "id": "c04",
       "name": "Sockenmaus",
       "rarity": "common",
+      "level": "A1",
+      "no": 4,
       "banner": "A",
       "parts": [
         {
@@ -117,6 +125,8 @@
       "id": "c05",
       "name": "Lampenmotte",
       "rarity": "common",
+      "level": "A1",
+      "no": 5,
       "banner": "A",
       "parts": [
         {
@@ -145,6 +155,8 @@
       "id": "c06",
       "name": "Käseschnecke",
       "rarity": "common",
+      "level": "A1",
+      "no": 6,
       "banner": "A",
       "parts": [
         {
@@ -173,6 +185,8 @@
       "id": "c07",
       "name": "Toasterente",
       "rarity": "common",
+      "level": "A1",
+      "no": 7,
       "banner": "A",
       "parts": [
         {
@@ -201,6 +215,8 @@
       "id": "c08",
       "name": "Strandkorbrobbe",
       "rarity": "common",
+      "level": "A1",
+      "no": 8,
       "banner": "A",
       "parts": [
         {
@@ -229,6 +245,8 @@
       "id": "c09",
       "name": "Radierhamster",
       "rarity": "common",
+      "level": "A1",
+      "no": 9,
       "banner": "A",
       "parts": [
         {
@@ -257,6 +275,8 @@
       "id": "c10",
       "name": "Kastanienbär",
       "rarity": "common",
+      "level": "A1",
+      "no": 10,
       "banner": "A",
       "parts": [
         {
@@ -285,6 +305,8 @@
       "id": "c11",
       "name": "Stiefelfrosch",
       "rarity": "common",
+      "level": "A1",
+      "no": 11,
       "banner": "A",
       "parts": [
         {
@@ -313,6 +335,8 @@
       "id": "r08",
       "name": "Ampelchamäleon",
       "rarity": "rare",
+      "level": "A2",
+      "no": 43,
       "banner": "A",
       "parts": [
         {
@@ -341,6 +365,8 @@
       "id": "r09",
       "name": "Kofferkrabbe",
       "rarity": "rare",
+      "level": "A2",
+      "no": 44,
       "banner": "A",
       "parts": [
         {
@@ -369,6 +395,8 @@
       "id": "r10",
       "name": "Weckereule",
       "rarity": "rare",
+      "level": "A2",
+      "no": 45,
       "banner": "A",
       "parts": [
         {
@@ -397,6 +425,8 @@
       "id": "l01",
       "name": "Wolpertinger",
       "rarity": "legendary",
+      "level": "B1",
+      "no": 1,
       "banner": null,
       "debugOnly": true,
       "parts": [
