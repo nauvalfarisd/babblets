@@ -139,8 +139,10 @@ const Debug = {
         $('#db-unlock', s).onclick = () => { Content.flat().forEach(st => { if (!L.stages[st.id]) L.stages[st.id] = { clears: 1, best: 100 }; }); done('Semua stage terbuka'); };
         $('#db-daily', s).onclick = () => { L.dailyLast = ''; done('Hadiah harian bisa diambil lagi'); };
         $('#db-chars', s).onclick = () => { Content.chars().forEach(c => { L.owned[c.id] = L.owned[c.id] || 1; }); done('Semua karakter didapat'); };
-        $('#db-reset', s).onclick = () => { if (confirm('Reset progres bahasa ini?')) { Store.resetLang(Store.data.lang); close(); boot(); } };
-        $('#db-wipe', s).onclick = () => { if (confirm('Hapus SEMUA data?')) { Store.resetAll(); close(); boot(); } };
+        // Konfirmasi dengan ketuk dua kali (confirm() diblokir di sebagian browser/iframe)
+        const twice = (btn, fn) => { btn.onclick = () => { if (btn.dataset.sure) { fn(); return; } btn.dataset.sure = '1'; btn.textContent = 'Ketuk lagi untuk yakin'; }; };
+        twice($('#db-reset', s), () => { Store.resetLang(Store.data.lang); close(); boot(); });
+        twice($('#db-wipe', s), () => { Store.resetAll(); close(); boot(); });
       });
   }
 };
