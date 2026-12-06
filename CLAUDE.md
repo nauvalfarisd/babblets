@@ -3,7 +3,7 @@
 Spesifikasi lengkap: `docs/GDD.md`. Baca sebelum mengubah apa pun.
 
 ## Aturan kerja
-- User hanya bisa akses dari HP dan mengetes lewat GitHub Pages: https://nauvalfarisd.github.io/language-gacha/
+- User hanya bisa akses dari HP dan mengetes lewat GitHub Pages: https://nauvalfarisd.github.io/babblets/
 - Claude menulis semua kode. Tanya hanya kalau benar-benar perlu.
 - Balas dalam bahasa Indonesia, singkat.
 - Setiap perubahan yang sudah jalan: build, commit, push ke `main`.
