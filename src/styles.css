@@ -797,3 +797,81 @@ button:disabled { opacity: 1; }
 .q-panel .opts { padding-bottom: 4px; margin-top: 6px; }
 .q-panel .quiz-title { margin-top: 0; }
 .q-panel .q-prompt { margin: 0 0 4px; }
+
+/* ================= v0.6: rasio aset dikunci, mini-card ================= */
+/* Top bar: lencana & pill tidak di-9-slice (ada lingkaran) → rasio asli */
+#topbar { gap: 4px; }
+.tb-badge { border:0;border-image:none;background:var(--ui-lencana-profil) center/100% 100% no-repeat;height:46px;width:119.7px;aspect-ratio:359/138;flex:none;min-width:0; padding: 0 7px 0 46px; display: flex; align-items: center; position: relative; }
+.tb-av { left: 19.4%; top: 51%; width: 23px; height: 23px; margin: 0; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; background: #fff3d6; }
+.tb-av .icon-art, .tb-av .egg-icon { width: 100%; height: 100%; border-radius: 50%; }
+.tb-name { margin-left: 0; width: 100%; }
+.tb-name b { font-size: 13px; }
+.tb-name small { font-size: 10px; }
+.tb-pill.munze { border:0;border-image:none;background:var(--ui-pill-munze) center/100% 100% no-repeat;height:28px;width:81.5px;aspect-ratio:288/99;flex:none;min-width:0; padding: 0 20px 0 23px; }
+.tb-pill.sterne { border:0;border-image:none;background:var(--ui-pill-sterne) center/100% 100% no-repeat;height:28px;width:81.5px;aspect-ratio:288/99;flex:none;min-width:0; padding: 0 20px 0 23px; }
+.tb-pill { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.tb-pill b { font-size: 12.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#topbar .ui-btn { width: 36px; height: 36px; }
+
+/* Tombol berbentuk pil: tinggi asli, satu baris */
+.cta, .btn.primary, .btn.danger { border-style:solid;border-color:transparent;border-width:8.3px 26.5px 11.0px 26.5px;border-image:var(--ui-utama-normal) 15.65% 17.22% 20.87% 17.22% fill / 8.3px 26.5px 11.0px 26.5px stretch;background:none;height:52.9px;min-height:0;min-width:57px;line-height:33.6px;padding-top:0;padding-bottom:0; }
+.btn, .btn.ghost { border-style:solid;border-color:transparent;border-width:7.9px 24.6px 10.6px 24.6px;border-image:var(--ui-kedua-normal) 16.07% 17.45% 21.43% 17.45% fill / 7.9px 24.6px 10.6px 24.6px stretch;background:none;height:49.3px;min-height:0;min-width:53px;line-height:30.8px;padding-top:0;padding-bottom:0; }
+.btn.sm { border-style:solid;border-color:transparent;border-width:6.1px 19.0px 8.2px 19.0px;border-image:var(--ui-kedua-normal) 16.07% 17.45% 21.43% 17.45% fill / 6.1px 19.0px 8.2px 19.0px stretch;background:none;height:38.1px;min-height:0;min-width:42px;line-height:23.8px;padding-top:0;padding-bottom:0; font-size: 14px; }
+.btn.primary.sm, .btn.danger.sm { border-style:solid;border-color:transparent;border-width:6.1px 19.6px 8.2px 19.6px;border-image:var(--ui-utama-normal) 15.65% 17.22% 20.87% 17.22% fill / 6.1px 19.6px 8.2px 19.6px stretch;background:none;height:39.1px;min-height:0;min-width:43px;line-height:24.8px;padding-top:0;padding-bottom:0; font-size: 14px; }
+.cta, .btn { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cta > span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.card .row .btn:not(.sm) { font-size: 15px; padding: 0; }
+.chip-prog { border-style:solid;border-color:transparent;border-width:4.3px 14.9px 5.0px 14.9px;border-image:var(--ui-chip-progres) 14.46% 25.00% 16.87% 25.00% fill / 4.3px 14.9px 5.0px 14.9px stretch;background:none;height:29.9px;min-height:0;min-width:34px;line-height:20.5px;padding-top:0;padding-bottom:0; font-size: 13px; }
+.node-label { border-style:solid;border-color:transparent;border-width:3.2px 12.3px 3.8px 12.3px;border-image:var(--ui-label-stage) 13.19% 17.91% 15.38% 17.91% fill / 3.2px 12.3px 3.8px 12.3px stretch;background:none;height:24.6px;min-height:0;min-width:29px;line-height:17.6px;padding-top:0;padding-bottom:0; }
+.node-label span { line-height: inherit; }
+.facts span { border-style:solid;border-color:transparent;border-width:3.1px 12.5px 3.6px 12.5px;border-image:var(--ui-chip-tidak-aktif) 12.50% 22.64% 14.58% 22.64% fill / 3.1px 12.5px 3.6px 12.5px stretch;background:none;height:25.0px;min-height:0;min-width:29px;line-height:18.2px;padding-top:0;padding-bottom:0; font-size: 12px; }
+.qbar { border-style:solid;border-color:transparent;border-width:4.6px 15.8px 5.3px 15.8px;border-image:var(--ui-bar-progres-kosong) 14.58% 17.65% 16.67% 17.65% fill / 4.6px 15.8px 5.3px 15.8px stretch;background:none;height:31.7px;min-height:0;min-width:36px;line-height:21.8px;padding-top:0;padding-bottom:0; flex: 1; }
+.pull { min-width: 0; }
+.pull-1 { border-style:solid;border-color:transparent;border-width:7.9px 24.4px 10.6px 24.4px;border-image:var(--ui-tarik-1) 16.22% 17.24% 21.62% 17.24% fill / 7.9px 24.4px 10.6px 24.4px stretch;background:none;height:48.8px;min-height:0;min-width:53px;line-height:30.4px;padding-top:0;padding-bottom:0; line-height: 1.05; flex-direction: column; }
+.pull-10 { border-style:solid;border-color:transparent;border-width:7.9px 24.2px 10.6px 24.2px;border-image:var(--ui-tarik-10) 16.36% 17.08% 21.82% 17.08% fill / 7.9px 24.2px 10.6px 24.2px stretch;background:none;height:48.4px;min-height:0;min-width:52px;line-height:29.9px;padding-top:0;padding-bottom:0; line-height: 1.05; flex-direction: column; }
+.pull b { font-size: 15px; }
+.pull small { font-size: 12px; }
+
+/* Mini-card 3:4 */
+.mini { display: block; position: relative; aspect-ratio: 3 / 4; width: 100%; border-radius: 10px; box-sizing: border-box; }
+.mini-win { position: absolute; overflow: hidden; border-radius: 6px; background: #e9e4d6; }
+.mini-win img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mini-win .icon-art { width: 100%; height: 100%; border: 0 !important; border-radius: 0 !important; }
+.mini.r-common { background: #8fe0c2; border: 3px solid #2c5a4b; box-shadow: inset 0 0 0 2px #c9f5e4, 0 2px 0 #2c5a4b; }
+.mini.r-common .mini-win { inset: 5px; border: 2px solid #2c5a4b; }
+.mini.r-rare { background: linear-gradient(135deg, #fff0a8, #f2c14e 40%, #c98a12 55%, #fff0a8 80%, #e0a92a); border: 1.5px solid #6b4600; box-shadow: 0 2px 0 #6b4600; }
+.mini.r-rare .mini-win { inset: 3px; border: 1px solid #8a5c00; }
+.mini.r-legendary { background: linear-gradient(115deg, #ff9ad5, #ffd36e, #8ef0c6, #8ecbff, #c79bff, #ff9ad5); background-size: 300% 300%; border: 2px solid #4a2c17; box-shadow: 0 2px 0 #4a2c17; animation: holoMove 5s linear infinite; }
+.mini.r-legendary .mini-win { inset: 3px; }
+.mini.r-legendary .mini-win::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.45) 45%, transparent 60%); background-size: 250% 250%; animation: holoMove 3.5s linear infinite; mix-blend-mode: overlay; }
+@keyframes holoMove { 0% { background-position: 0% 50%; } 100% { background-position: 300% 50%; } }
+.mini-name { position: absolute; left: 9%; right: 9%; bottom: 5%; background: rgba(255,248,232,.96); border: 1.5px solid #4a2c17; border-radius: 999px; font-size: 9px; font-weight: 700; color: var(--brown);
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; line-height: 14px; }
+.mini.locked .mini-win img { filter: grayscale(1) brightness(.62) contrast(1.35) blur(.8px); transform: scale(1.04); }
+.mini .dup { position: absolute; top: 4px; right: 4px; background: #4a2c17; color: #fff; font-style: normal; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 0 5px; line-height: 16px; }
+
+/* Banner gacha: 3 mini-card */
+.banner-feat { justify-content: center; gap: 8px; }
+.feat-char { flex: 0 1 30%; max-width: 96px; padding: 0; background: none; display: block; }
+
+/* Koleksi: tile = mini-card, padding bawah supaya baris terakhir tidak tertutup nav */
+.coll-page { padding-bottom: 110px; }
+.cgrid { gap: 10px; }
+.ccard { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 10px; aspect-ratio: auto; display: block; transition: transform .08s; }
+.ccard:active { transform: translateY(3px); }
+
+/* Profil: kartu tepat di slot putus-putus aset showcase-3-kartu (389×222) */
+.showcase { position: relative; display: block; aspect-ratio: 389 / 222; padding: 0; margin-top: 8px; background: var(--ui-showcase-3-kartu) center/100% 100% no-repeat; }
+.sc-card { position: absolute; top: 18.9%; height: 60.4%; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+.sc-card.s0 { left: 8.0%; width: 24.4%; }
+.sc-card.s1 { left: 37.8%; width: 24.7%; }
+.sc-card.s2 { left: 67.4%; width: 24.6%; }
+.sc-card .mini { height: 100%; width: auto; }
+.sc-card.empty { background: none; }
+
+/* Peta: kolom ikon lebih kecil, tanpa nama */
+.side-col { top: 48px; gap: 4px; }
+.side-col.l { left: 4px; } .side-col.r { right: 4px; }
+.side-char { width: 42px; }
+.sc-slot { width: 42px; height: 38px; padding: 5px 5px 6px; }
+.ui-switch { width: 62px; height: 34px; aspect-ratio: 176 / 97; }

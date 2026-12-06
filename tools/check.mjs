@@ -36,7 +36,7 @@ for (const code of readdirSync(cdir)) {
     if (cids.has(c.id)) err(`${code}: id karakter ganda ${c.id}`);
     cids.add(c.id);
     if (c.banner !== null && !meta.banners.some(b => b.id === c.banner)) err(`${code}/${c.id}: banner tidak ada`);
-    if (!c.parts || c.parts.length < 2) err(`${code}/${c.id}: parts < 2`);
+    if (!c.parts || !c.parts.length) err(`${code}/${c.id}: parts kosong`);  // kata tunggal (mis. das Heinzelmännchen) boleh
   }
   for (const s of chars.skins || []) if (!cids.has(s.char)) err(`${code}/${s.id}: karakter skin tidak ada`);
   console.log(`konten ${code}: ${ids.size} stage, ${cids.size} karakter`);
@@ -113,6 +113,46 @@ if (chromium && existsSync(join(ROOT, 'index.html'))) {
   if (ok !== 'de') err('export/import gagal');
   await page.evaluate(() => window.__lg.UI.go('map'));
   await shot('12-map-after');
+
+  // ---- Cek rasio aset UI (360px) ----
+  // Aset dengan background var(--ui-*) yang ditarik (100% 100% / px / %) harus punya rasio kotak = rasio gambar (±10%).
+  // Aset 9-slice (border-image) tidak boleh lebih kecil dari jumlah slice kiri+kanan / atas+bawah (sudut penyok).
+  await page.setViewportSize({ width: 360, height: 740 });
+  const audit = () => page.evaluate(async () => {
+    const out = [], nat = {};
+    const load = src => nat[src] || (nat[src] = new Promise(r => { const i = new Image(); i.onload = () => r([i.naturalWidth, i.naturalHeight]); i.onerror = () => r(null); i.src = src; }));
+    const label = el => (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/).join('.') : el.tagName.toLowerCase()) + (el.id ? '#' + el.id : '');
+    for (const el of document.querySelectorAll('#app *')) {
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2 || !el.getClientRects().length) continue;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none') continue;
+      const bg = cs.backgroundImage;
+      if (bg.startsWith('url("data:image/webp') && !/contain|cover|auto/.test(cs.backgroundSize)) {
+        const n = await load(bg.slice(5, -2));
+        if (n) {
+          const ra = (r.width / r.height) / (n[0] / n[1]);
+          if (Math.abs(ra - 1) > 0.1) out.push(`${label(el)} rasio ${(r.width / r.height).toFixed(2)} vs aset ${(n[0] / n[1]).toFixed(2)} (${Math.round(r.width)}×${Math.round(r.height)})`);
+        }
+      }
+      if (cs.borderImageSource && cs.borderImageSource !== 'none') {
+        const [t, ri, b, l] = ['Top', 'Right', 'Bottom', 'Left'].map(k => parseFloat(cs['border' + k + 'Width']) || 0);
+        if (r.width + 0.5 < l + ri || r.height + 0.5 < t + b) out.push(`${label(el)} 9-slice terlalu kecil: ${Math.round(r.width)}×${Math.round(r.height)} < slice ${Math.round(l + ri)}×${Math.round(t + b)}`);
+      }
+    }
+    return out;
+  });
+  await page.evaluate(() => { const { Store, Content } = window.__lg; const L = Store.L(); Content.chars().forEach(c => { L.owned[c.id] = L.owned[c.id] || 1; }); L.favs = Content.chars().filter((c, i, a) => a.findIndex(x => x.rarity === c.rarity) === i).map(c => c.id); Store.save(); });
+  const screens = [['splash'], ['lang'], ['map'], ['lesson', { id: (await page.evaluate(() => window.__lg.Content.flat()[0].id)) }], ['gacha'], ['collection'], ['detail', { id: 'c01' }], ['profile'], ['menu'], ['dungeon']];
+  for (const [name, params] of screens) {
+    await page.evaluate(([n, p]) => window.__lg.UI.go(n, p || {}), [name, params]);
+    await page.waitForTimeout(250);
+    (await audit()).forEach(m => err(`UI ${name}: ${m}`));
+  }
+  await page.evaluate(() => window.__lg.Quiz.start('stage', window.__lg.Content.flat()[0]));
+  await page.waitForTimeout(250);
+  (await audit()).forEach(m => err(`UI quiz: ${m}`));
+  console.log('cek rasio aset UI selesai');
   await browser.close();
   console.log('smoke test selesai');
 } else {

@@ -35,10 +35,12 @@ const UI = {
       </button>
       <div class="tb-cur">${pills}</div>
       <button class="ui-btn ui-menu" id="tb-menu" aria-label="Pengaturan"></button>`;
+    // 1 ketukan → Profil. 5 ketukan cepat → menu debug.
     let taps = 0, tt;
     $('#tb-avatar').onclick = () => {
-      taps++; clearTimeout(tt); tt = setTimeout(() => { taps = 0; }, 1500);
-      if (taps >= 5) { taps = 0; Debug.open(); }
+      taps++; clearTimeout(tt);
+      if (taps >= 5) { taps = 0; Debug.open(); return; }
+      tt = setTimeout(() => { const n = taps; taps = 0; if (n < 5) { Sfx.click(); UI.go('profile'); } }, 380);
     };
     $$('#topbar .tb-pill').forEach(b => { b.onclick = () => { Sfx.click(); UI.toast(`${curName(b.dataset.cur)} didapat dari stage dan dungeon`); }; });
     $('#tb-menu').onclick = () => { Sfx.click(); UI.go('menu'); };

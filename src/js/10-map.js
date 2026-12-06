@@ -64,8 +64,8 @@ Screens.map = {
         ${isNext ? `<span class="hero">${playerIcon()}</span>` : ''}
       </button>`;
     }).join('');
-    const col = arr => arr.map(c => `<button class="side-char" data-char="${c.id}"><span class="sc-slot">${charIcon(c)}</span><span class="sc-name"><span>${esc(c.name)}</span></span></button>`).join('');
-    const left = owned.filter((_, i) => i % 2 === 0).slice(0, 4), right = owned.filter((_, i) => i % 2 === 1).slice(0, 4);
+    const col = arr => arr.map(c => `<button class="side-char" data-char="${c.id}" aria-label="${esc(c.name)}"><span class="sc-slot">${charIcon(c)}</span></button>`).join('');
+    const left = owned.filter((_, i) => i % 2 === 0).slice(0, 3), right = owned.filter((_, i) => i % 2 === 1).slice(0, 3);
     const editing = MapEdit.on;
     return `<div class="map-screen ${editing ? 'editing' : ''}">
       <div class="map-area" id="map-area">

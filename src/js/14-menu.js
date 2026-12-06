@@ -164,7 +164,7 @@ Screens.profile = {
     const favs = (L.favs || []).filter(id => L.owned[id]);
     const slots = [0, 1, 2].map(i => {
       const c = favs[i] ? Content.char(favs[i]) : null;
-      return `<button class="sc-card ${c ? 'r-' + c.rarity : 'empty'}" data-slot="${i}">${c ? `<span class="sc-img">${charIcon(c)}</span><small>${esc(c.name)}</small>` : '<b>+</b>'}</button>`;
+      return `<button class="sc-card s${i} ${c ? '' : 'empty'}" data-slot="${i}" aria-label="Slot favorit ${i + 1}">${c ? miniCard(c) : ''}</button>`;
     }).join('');
     const stages = Content.flat(), cleared = stages.filter(s => Content.isCleared(s.id)).length;
     const have = chars.filter(c => L.owned[c.id]).length;

@@ -56,7 +56,7 @@ Screens.gacha = {
       const free = Store.testMode();
       return `<div class="banner ${bi ? 'banner-b' : 'banner-a'} ${locked ? 'locked' : ''}">
         <div class="banner-head"><b>${esc(b.name)}</b><span class="ban-bal">${curIcon(b.currency, 18)}<b>${free ? '∞' : fmt(bal)}</b></span></div>
-        <div class="banner-feat">${locked ? `<div class="locked-msg"><i class="lock-ic"></i><span>${esc(b.lockedText || 'Segera')}</span></div>` : feat.map(c => `<div class="feat-char r-${c.rarity}">${charIcon(c, { skin: null })}<small>${rarityLabel(c.rarity)}</small></div>`).join('')}</div>
+        <div class="banner-feat">${locked ? `<div class="locked-msg"><i class="lock-ic"></i><span>${esc(b.lockedText || 'Segera')}</span></div>` : feat.map(c => `<div class="feat-char">${miniCard(c, { skin: null })}</div>`).join('')}</div>
         <div class="rates">${rates}${b.pity ? `<span class="rate">${rarityLabel(b.pity.rarity)} dijamin ≤ tarikan ke-${b.pity.at}</span>` : ''}</div>
         ${locked ? '' : `<div class="banner-info">Koleksi ${have}/${chars.length} · karakter baru dijamin selama rarity belum lengkap</div>
         <div class="pull-row">

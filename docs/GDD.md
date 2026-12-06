@@ -61,7 +61,7 @@ Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan t
 - Rare: bingkai foil emas tipis, gambar 4:3 utuh, garis emas lurus, bintang berkelip.
 - Legendary: full art 2:3, hologram mengikuti jari dan kemiringan HP, panel kaca. Punya tab "Legende" bila ada teks legenda.
 - Belakang kartu: biru gelap dengan pola siluet, medali bintang emas, nama game di pita.
-- Isi depan: nama, kata pembentuk lengkap dengan artikel (der biru, die merah, das hijau) + arti, kalimat contoh + terjemahan, habitat, level, nomor kartu (#001 / 60).
+- Isi depan: nama, kata pembentuk lengkap dengan artikel (der biru, die merah, das hijau) + arti, kalimat contoh + terjemahan, habitat, level, nomor kartu (#001 / 60). Nomor urut global: common 1–34, rare 35–54, legendary 55–60.
 - Satu desain belakang untuk semua rarity, supaya rarity tidak ketahuan sebelum dibalik. Saat gacha, rarity diumumkan lewat warna cahaya: hijau (common), emas (rare), pelangi (legendary).
 - Implementasi: `src/js/08-card.js` + bagian "Kartu Babblets" di `src/styles.css`. Kartu digambar 340px lalu diskalakan.
 - Tanpa ikon speaker. Suara diputar dengan mengetuk nama, kata, kalimat, atau habitat. Ketuk bagian lain kartu untuk membalik.
@@ -88,12 +88,14 @@ Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan t
 | c07 | Toasterente | der Toaster + die Ente | der Flohmarkt |
 | c08 | Strandkorbrobbe | der Strandkorb + die Robbe | der Strand |
 | c09 | Radierhamster | der Radiergummi + der Hamster | die Schule |
-| c10 | Kastanienbär | die Kastanie + der Bär | der Park (gambar sementara) |
-| c11 | Stiefelfrosch | der Stiefel + der Frosch | der Bauernhof (gambar sementara) |
+| c10 | Kastanienbär | die Kastanie + der Bär | der Park |
+| c11 | Stiefelfrosch | der Stiefel + der Frosch | der Bauernhof |
 | r08 | Ampelchamäleon | die Ampel + das Chamäleon | die Kreuzung |
 | r09 | Kofferkrabbe | der Koffer + die Krabbe | der Bahnhof |
 | r10 | Weckereule | der Wecker + die Eule | die Dächer |
+| r11 | Heinzelmännchen | das Heinzelmännchen | die Schneiderei |
 | l01 | Wolpertinger | der Hase + das Geweih + die Flügel | Legende aus Bayern (hanya lewat debug untuk sekarang) |
+| l02 | Lorelei | der Felsen + die Harfe + das Lied | Legende vom Rhein (hanya lewat debug untuk sekarang) |
 
 ## Pipeline aset
 - Gambar dibuat di luar dan di-upload ke `assets/raw/<kode-bahasa>/`.
@@ -128,7 +130,7 @@ Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan t
   - Stage 5: warna
   - Boss: campuran semua stage
 - Daily dungeon versi sederhana
-- Banner A: 11 common (c01–c11) + 3 rare (r08–r10). Legendary l01 hanya lewat menu debug.
+- Banner A: 11 common (c01–c11) + 4 rare (r08–r11). Legendary l01 dan l02 hanya lewat menu debug.
 - Halaman koleksi dan detail kartu
 - Save + export/import
 
@@ -154,3 +156,8 @@ Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan t
 - Tab Profil: bingkai profil, 3 kartu favorit, statistik (kartu, stage, streak harian). Pengaturan dan debug lewat tombol roda gigi di top bar.
 - Mode tes (gacha gratis) default mati, hanya dari menu debug.
 - Koleksi: gambar penuh (cover) di jendela kartu; kartu terkunci tampil gelap abu-abu.
+
+## Revisi v0.6
+- Aturan aset UI: aset yang mengandung lingkaran atau bentuk tetap (lencana profil, pill mata uang, tombol bulat, showcase) tidak boleh di-stretch atau 9-slice ke rasio lain; rasio dikunci sesuai gambar asli. 9-slice hanya untuk panel dan tombol polos. Tombol/label berbentuk pil memakai tinggi asli dan satu baris, supaya ujungnya tetap setengah lingkaran. `tools/check.mjs` gagal kalau rasio kotak vs gambar meleset >10% atau kotak 9-slice lebih kecil dari slice-nya.
+- Mini-card 3:4 (showcase profil, banner gacha, koleksi): bingkai common mint tebal, rare emas tipis, legendary hologram; ilustrasi penuh object-fit cover dengan fokus di titik `icon`; nama di pita bawah.
+- Ketuk avatar di top bar sekali → Profil; 5 kali → debug.

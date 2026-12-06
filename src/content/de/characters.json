@@ -296,7 +296,7 @@
       },
       "habitat": "der Park",
       "icon": {
-        "x": 41,
+        "x": 36,
         "y": 63,
         "s": 26
       }
@@ -326,9 +326,9 @@
       },
       "habitat": "der Bauernhof",
       "icon": {
-        "x": 55,
-        "y": 42,
-        "s": 26
+        "x": 47.5,
+        "y": 32,
+        "s": 24
       }
     },
     {
@@ -422,11 +422,36 @@
       }
     },
     {
+      "id": "r11",
+      "name": "Heinzelmännchen",
+      "rarity": "rare",
+      "level": "A2",
+      "no": 46,
+      "banner": "A",
+      "parts": [
+        {
+          "art": "das",
+          "w": "Heinzelmännchen",
+          "m": "kurcaci penolong"
+        }
+      ],
+      "ex": {
+        "de": "Das Heinzelmännchen näht nachts heimlich Knöpfe an.",
+        "id": "Heinzelmännchen diam-diam menjahit kancing di malam hari."
+      },
+      "habitat": "die Schneiderei",
+      "icon": {
+        "x": 46,
+        "y": 64,
+        "s": 22
+      }
+    },
+    {
       "id": "l01",
       "name": "Wolpertinger",
       "rarity": "legendary",
       "level": "B1",
-      "no": 1,
+      "no": 55,
       "banner": null,
       "debugOnly": true,
       "parts": [
@@ -456,6 +481,43 @@
         "x": 54,
         "y": 32,
         "s": 40
+      }
+    },
+    {
+      "id": "l02",
+      "name": "Lorelei",
+      "rarity": "legendary",
+      "level": "B1",
+      "no": 56,
+      "banner": null,
+      "debugOnly": true,
+      "parts": [
+        {
+          "art": "der",
+          "w": "Felsen",
+          "m": "tebing batu"
+        },
+        {
+          "art": "die",
+          "w": "Harfe",
+          "m": "harpa"
+        },
+        {
+          "art": "das",
+          "w": "Lied",
+          "m": "lagu"
+        }
+      ],
+      "ex": {
+        "de": "Ihr Lied klingt über den Rhein.",
+        "id": "Lagunya terdengar di atas Sungai Rhein."
+      },
+      "habitat": "Legende vom Rhein",
+      "legend": "Dari legenda Sungai Rhein: di atas tebing Lorelei bernyanyi sambil memetik harpa emas. Lagunya begitu indah sampai para pelaut lupa memperhatikan arus dan karang di bawah tebing.",
+      "icon": {
+        "x": 49,
+        "y": 17,
+        "s": 30
       }
     }
   ],

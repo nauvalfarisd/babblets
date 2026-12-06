@@ -150,3 +150,22 @@ function flagSVG(colors, s = 44) {
   const [a, b, c] = colors;
   return `<svg width="${s}" height="${s * 0.7}" viewBox="0 0 30 21" class="flag"><rect width="30" height="7" fill="${a}"/><rect y="7" width="30" height="7" fill="${b}"/><rect y="14" width="30" height="7" fill="${c}"/><rect width="30" height="21" fill="none" stroke="${INK}" stroke-width="1.5" rx="2"/></svg>`;
 }
+
+// Mini-card 3:4 (showcase profil, banner gacha, koleksi): bingkai sesuai rarity,
+// ilustrasi penuh object-fit cover, fokus di titik "icon" supaya wajah di tengah.
+function miniFocus(c, skin) {
+  const ic = c.icon || { x: 50, y: 50 };
+  const d = Content.imageDims(skin && Content.image(skin.id) ? skin.id : c.id) || (isTall(c) ? [534, 800] : [800, 600]);
+  const a = d[0] / d[1], b = 3 / 4;
+  const pos = (center, f) => (f >= 1 ? 50 : Math.max(0, Math.min(100, (center / 100 - f / 2) / (1 - f) * 100)));
+  // a > b: gambar lebih lebar dari jendela → geser horizontal; sebaliknya vertikal
+  return a > b ? `${pos(ic.x, b / a).toFixed(1)}% 50%` : `50% ${pos(ic.y, a / b).toFixed(1)}%`;
+}
+function miniCard(c, opts = {}) {
+  const locked = !!opts.locked;
+  const skin = locked ? null : charSkin(c, opts);
+  const img = charImg(c, skin);
+  const name = locked ? '???' : c.name;
+  const art = img ? `<img src="${img}" alt="" draggable="false" style="object-position:${miniFocus(c, skin)}">` : charIcon(c, { silhouette: locked });
+  return `<span class="mini r-${c.rarity} ${locked ? 'locked' : ''}"><span class="mini-win">${art}</span>${opts.noName ? '' : `<span class="mini-name">${esc(name)}</span>`}${opts.badge || ''}</span>`;
+}

@@ -2,17 +2,17 @@
 // Kartu digambar pada lebar 340px lalu diskalakan agar pas dengan wadahnya.
 // Tanpa ikon speaker: ketuk nama, kata, atau kalimat untuk mendengar.
 const GAME_NAME = 'Babblets'
-const VERSION = 'v0.5';
+const VERSION = 'v0.6';
 
 const Card = (() => {
   const BASE_W = 340;
   const TILT = { common: 'soft', rare: 'mid', legendary: 'strong' };
   const LIM = { soft: 8, mid: 12, strong: 16 };
-  const TOTAL = { common: 60, rare: 60, legendary: 6 };
+  const TOTAL = 60; // nomor urut global: common 1–34, rare 35–54, legendary 55–60
   let uid = 0;
 
   const tap = (text, inner, cls = '') => `<span class="${cls} tap" data-say="${esc(text)}">${inner}</span>`;
-  const no = c => '#' + String(c.no || parseInt(c.id.slice(1), 10)).padStart(3, '0') + ' / ' + (TOTAL[c.rarity] || 60);
+  const no = c => '#' + String(c.no || parseInt(c.id.slice(1), 10)).padStart(3, '0') + ' / ' + TOTAL;
 
   // Habitat tanpa artikel untuk footer ("die Küche" -> "Küche")
   function place(c) {
