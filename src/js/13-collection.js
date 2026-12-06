@@ -3,8 +3,8 @@ Screens.collection = {
   html() {
     const L = Store.L(), chars = Content.chars();
     const have = chars.filter(c => L.owned[c.id]).length;
-    const order = { legendary: 0, rare: 1, common: 2 };
-    const sorted = chars.slice().sort((a, b) => order[a.rarity] - order[b.rarity] || a.id.localeCompare(b.id));
+    const order = { common: 0, rare: 1, legendary: 2 };
+    const sorted = chars.slice().sort((a, b) => order[a.rarity] - order[b.rarity] || (a.no || 0) - (b.no || 0) || a.id.localeCompare(b.id));
     const cards = sorted.map(c => {
       const own = L.owned[c.id];
       return `<button class="ccard ${own ? '' : 'missing'}" data-id="${c.id}">

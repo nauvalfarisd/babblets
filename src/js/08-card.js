@@ -2,7 +2,7 @@
 // Kartu digambar pada lebar 340px lalu diskalakan agar pas dengan wadahnya.
 // Tanpa ikon speaker: ketuk nama, kata, atau kalimat untuk mendengar.
 const GAME_NAME = 'Babblets'
-const VERSION = 'v0.6';
+const VERSION = 'v0.7';
 
 const Card = (() => {
   const BASE_W = 340;
@@ -34,9 +34,9 @@ const Card = (() => {
   }
 
   function img(c, silhouette) {
+    if (silhouette) return lockedArt();
     const src = charImg(c, null);
-    const style = silhouette ? ' style="filter:brightness(0) opacity(.25)"' : '';
-    return src ? `<img alt="" src="${src}" draggable="false"${style}>` : charScene(c, { skin: null, silhouette });
+    return src ? `<img alt="" src="${src}" draggable="false">` : charScene(c, { skin: null });
   }
 
   function common(c, sil) {

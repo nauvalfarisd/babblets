@@ -41,7 +41,6 @@ Screens.map = {
     const done = stages.filter(s => Content.isCleared(s.id)).length;
     const L = Store.L();
     const info = mapInfo(ch);
-    const owned = Content.chars().filter(c => L.owned[c.id]);
     const pos = stages.map((s, i) => info.nodes[i] || [50, 90 - i * 12]);
     // Sisi label: berlawanan dengan arah jalur (tetangga), supaya tidak menutupi jalan dan node lain
     const side = i => {
@@ -64,8 +63,6 @@ Screens.map = {
         ${isNext ? `<span class="hero">${playerIcon()}</span>` : ''}
       </button>`;
     }).join('');
-    const col = arr => arr.map(c => `<button class="side-char" data-char="${c.id}" aria-label="${esc(c.name)}"><span class="sc-slot">${charIcon(c)}</span></button>`).join('');
-    const left = owned.filter((_, i) => i % 2 === 0).slice(0, 3), right = owned.filter((_, i) => i % 2 === 1).slice(0, 3);
     const editing = MapEdit.on;
     return `<div class="map-screen ${editing ? 'editing' : ''}">
       <div class="map-area" id="map-area">
@@ -74,7 +71,6 @@ Screens.map = {
           ${nodes}
         </div>
         <div class="map-head"><div class="chapter-title"><small>${esc(ch.id)}</small><b>${esc(ch.title)}</b></div><div class="chip-prog">${done}/${stages.length}</div></div>
-        ${editing ? '' : `<div class="side-col l">${col(left)}</div><div class="side-col r">${col(right)}</div>`}
         ${editing ? `<div class="edit-panel"><b>Edit node</b><small>Geser node dengan jari.</small>
           <div class="row"><button class="btn ghost sm" id="me-reset">Reset</button><button class="btn primary sm" id="me-copy">Salin koordinat</button><button class="btn ghost sm" id="me-done">Selesai</button></div>
           <textarea id="me-out" readonly></textarea></div>`
@@ -96,7 +92,6 @@ Screens.map = {
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(area);
-    $$('.side-char', el).forEach(b => { b.onclick = () => { Sfx.click(); UI.go('detail', { id: b.dataset.char, from: 'map' }); }; });
     if (MapEdit.on) { MapEdit.mount(el, ch, info); return; }
     $$('.node', el).forEach(b => { b.onclick = () => { Sfx.click(); openStageSheet(b.dataset.stage); }; });
     $('#cta', el).onclick = () => {

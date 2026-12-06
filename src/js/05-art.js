@@ -109,8 +109,12 @@ function artFilter(c, skin, opts) {
 }
 const isTall = c => c.rarity === 'legendary';
 
+// Isi kartu yang belum dimiliki: slot polos + gembok, tanpa gambar/siluet karakter
+function lockedArt() { return '<span class="locked-art"><i class="lock-mark"></i></span>'; }
+
 // Gambar penuh: common/rare 4:3, legendary 2:3 (latar lingkungan ikut)
 function charScene(c, opts = {}) {
+  if (opts.silhouette) return `<div class="scene ${isTall(c) ? 'tall' : 'wide'}">${lockedArt()}</div>`;
   const skin = charSkin(c, opts), img = charImg(c, skin);
   const [w, h] = isTall(c) ? [400, 600] : [400, 300];
   const inner = img ? `<img src="${img}" alt="" draggable="false">`
@@ -120,6 +124,7 @@ function charScene(c, opts = {}) {
 
 // Ikon kotak: crop dari gambar penuh (titik crop di characters.json "icon")
 function charIcon(c, opts = {}) {
+  if (opts.silhouette) return `<div class="icon-art">${lockedArt()}</div>`;
   const skin = charSkin(c, opts), img = charImg(c, skin);
   const style = artFilter(c, skin, opts);
   if (!img) {
@@ -166,6 +171,6 @@ function miniCard(c, opts = {}) {
   const skin = locked ? null : charSkin(c, opts);
   const img = charImg(c, skin);
   const name = locked ? '???' : c.name;
-  const art = img ? `<img src="${img}" alt="" draggable="false" style="object-position:${miniFocus(c, skin)}">` : charIcon(c, { silhouette: locked });
+  const art = locked ? lockedArt() : img ? `<img src="${img}" alt="" draggable="false" style="object-position:${miniFocus(c, skin)}">` : charIcon(c);
   return `<span class="mini r-${c.rarity} ${locked ? 'locked' : ''}"><span class="mini-win">${art}</span>${opts.noName ? '' : `<span class="mini-name">${esc(name)}</span>`}${opts.badge || ''}</span>`;
 }

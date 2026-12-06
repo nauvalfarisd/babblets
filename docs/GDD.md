@@ -161,3 +161,8 @@ Desain final: `docs/kartu-referensi.html` (CSS dan struktur ditiru, gambar dan t
 - Aturan aset UI: aset yang mengandung lingkaran atau bentuk tetap (lencana profil, pill mata uang, tombol bulat, showcase) tidak boleh di-stretch atau 9-slice ke rasio lain; rasio dikunci sesuai gambar asli. 9-slice hanya untuk panel dan tombol polos. Tombol/label berbentuk pil memakai tinggi asli dan satu baris, supaya ujungnya tetap setengah lingkaran. `tools/check.mjs` gagal kalau rasio kotak vs gambar meleset >10% atau kotak 9-slice lebih kecil dari slice-nya.
 - Mini-card 3:4 (showcase profil, banner gacha, koleksi): bingkai common mint tebal, rare emas tipis, legendary hologram; ilustrasi penuh object-fit cover dengan fokus di titik `icon`; nama di pita bawah.
 - Ketuk avatar di top bar sekali → Profil; 5 kali → debug.
+
+## Revisi v0.7
+- Kartu yang belum dimiliki tidak pernah menampilkan gambar karakter (juga tidak versi blur/siluet): bingkai sesuai rarity + slot polos (aset kartu-terkunci) + "???".
+- Koleksi diurutkan common → rare → legendary, lalu nomor kartu.
+- Peta tanpa ikon karakter di sisi kiri/kanan.
